@@ -1,4 +1,14 @@
 
+name: Hostinger SSH Connection Test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  ssh-test:
+    runs-on: ubuntu-latest
+
+    steps:
       - name: Setup SSH
         env:
           SSH_PRIVATE_KEY_B64: ${{ secrets.HOSTINGER_SSH_KEY }}
@@ -14,3 +24,13 @@
 
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
+
+      - name: Test Hostinger SSH
+        run: |
+          ssh -i ~/.ssh/deploy_key \
+            -p "${{ secrets.HOSTINGER_PORT }}" \
+            -o StrictHostKeyChecking=yes \
+            -o BatchMode=yes \
+            -o IdentitiesOnly=yes \
+            "${{ secrets.HOSTINGER_USER }}@${{ secrets.HOSTINGER_HOST }}" \
+            'echo "SSH_CONNECTION_SUCCESS"; hostname -f; whoami; pwd'
