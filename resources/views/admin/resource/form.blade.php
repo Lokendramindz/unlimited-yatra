@@ -9,7 +9,7 @@
     @if ($editing) @method('PUT') @endif
 
     @foreach ($cfg['fields'] as $f)
-        @php $name = $f['name']; $value = old($name, $item->$name ?? null); @endphp
+        @php $name = $f['name']; $value = old($name, $item->$name ?? ($f['default'] ?? null)); @endphp
         <div>
             @if ($f['type'] === 'checkbox')
                 <label class="flex items-center gap-2">
@@ -115,6 +115,9 @@
                         @break
                     @case('date')
                         <input type="date" name="{{ $name }}" value="{{ $value instanceof \Carbon\Carbon ? $value->format('Y-m-d') : ($value ? \Illuminate\Support\Str::substr($value, 0, 10) : '') }}" class="w-full border rounded-lg px-3 py-2">
+                        @break
+                    @case('url')
+                        <input type="text" name="{{ $name }}" value="{{ $value }}" placeholder="/about-us or https://example.com" class="w-full border rounded-lg px-3 py-2">
                         @break
                     @default
                         <input type="{{ $f['type'] === 'number' ? 'number' : ($f['type'] === 'email' ? 'email' : 'text') }}" @if($f['type'] === 'number') step="any" @endif

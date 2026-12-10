@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\{Category, MenuItem};
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 /**
  * One generic CRUD controller driven by config/admin.php
@@ -28,15 +31,104 @@ class ResourceController extends Controller
         $model = $this->modelClass($cfg);
 
         $query = $model::query();
+        $filterCategories = [];
+        if (isset($cfg['menu_location'])) {
+            $query->where('location', $cfg['menu_location']);
+        }
         foreach ($cfg['columns'] as $col) {
             if (str_contains($col[0], '.')) {
                 $query->with(explode('.', $col[0])[0]);
             }
         }
-        [$col, $dir] = $cfg['order'] ?? ['id', 'desc'];
-        $items = $query->orderBy($col, $dir)->paginate(20);
 
-        return view('admin.resource.index', compact('resource', 'cfg', 'items'));
+        $request->validate(['search' => 'nullable|string|max:255']);
+        if ($request->filled('search')) {
+            $term = '%'.$request->input('search').'%';
+            $searchableColumns = $this->searchableColumns($cfg, $model);
+
+            if ($searchableColumns) {
+                $query->where(function ($q) use ($searchableColumns, $term) {
+                    foreach ($searchableColumns as $column) {
+                        if (isset($column['relation'])) {
+                            $q->orWhereHas($column['relation'], fn ($relationQuery) => $relationQuery->where($column['column'], 'like', $term));
+                        } else {
+                            $q->orWhere($column['column'], 'like', $term);
+                        }
+                    }
+                });
+            }
+        }
+
+        if ($resource === 'yatras') {
+            $request->validate([
+                'status' => 'nullable|in:active,inactive',
+                'type' => 'nullable|in:domestic,international',
+                'category_id' => 'nullable|integer|exists:categories,id',
+                'featured' => 'nullable|in:yes,no',
+            ]);
+
+            if ($request->filled('status')) {
+                $query->where('is_active', $request->input('status') === 'active');
+            }
+            if ($request->filled('type')) {
+                $query->whereHas('category', fn ($q) => $q->where('type', $request->input('type')));
+            }
+            if ($request->filled('category_id')) {
+                $query->where('category_id', $request->input('category_id'));
+            }
+            if ($request->filled('featured')) {
+                $query->where('is_featured', $request->input('featured') === 'yes');
+            }
+
+            $filterCategories = Category::orderBy('name')->pluck('name', 'id');
+        }
+        if (isset($cfg['menu_location'])) {
+            if ($cfg['menu_location'] === 'header') {
+                $query->orderBy('parent_id')->orderBy('sort_order');
+            } else {
+                $query->orderBy('column_order')->orderBy('footer_column')->orderBy('sort_order');
+            }
+        } else {
+            [$col, $dir] = $cfg['order'] ?? ['id', 'desc'];
+            $query->orderBy($col, $dir);
+        }
+        $items = $query->paginate(20)->withQueryString();
+
+        return view('admin.resource.index', compact('resource', 'cfg', 'items', 'filterCategories'));
+    }
+
+    protected function searchableColumns(array $cfg, string $model): array
+    {
+        $instance = new $model;
+        $columns = [];
+
+        foreach ($cfg['columns'] as $definition) {
+            $path = $definition[0];
+            $type = $definition[2] ?? null;
+            if (in_array($type, ['image', 'bool'], true)) {
+                continue;
+            }
+
+            if (str_contains($path, '.')) {
+                [$relation, $column] = explode('.', $path, 2);
+                if (! method_exists($instance, $relation)) {
+                    continue;
+                }
+
+                $related = $instance->{$relation}()->getRelated();
+                if (Schema::connection($related->getConnectionName())->hasColumn($related->getTable(), $column)) {
+                    $columns[] = ['relation' => $relation, 'column' => $column];
+                }
+
+                continue;
+            }
+
+            if (Schema::connection($instance->getConnectionName())->hasColumn($instance->getTable(), $path)) {
+                $columns[] = ['column' => $path];
+            }
+        }
+
+        return $columns;
     }
 
     public function create(string $resource)
@@ -45,7 +137,7 @@ class ResourceController extends Controller
         abort_if(($cfg['can_create'] ?? true) === false, 404);
         $item = new ($this->modelClass($cfg));
 
-        return view('admin.resource.form', ['resource' => $resource, 'cfg' => $cfg, 'item' => $item, 'options' => $this->options($cfg)]);
+        return view('admin.resource.form', ['resource' => $resource, 'cfg' => $cfg, 'item' => $item, 'options' => $this->options($cfg, $item)]);
     }
 
     public function store(Request $request, string $resource)
@@ -54,7 +146,8 @@ class ResourceController extends Controller
         abort_if(($cfg['can_create'] ?? true) === false, 404);
         $model = $this->modelClass($cfg);
 
-        $data = $this->payload($request, $cfg, null);
+        $this->applyMenuLocation($request, $cfg);
+        $data = $this->menuAttributes($this->payload($request, $cfg, null), $cfg);
         $model::create($data);
 
         return redirect()->route('admin.resource.index', $resource)->with('success', $cfg['singular'].' created.');
@@ -64,18 +157,19 @@ class ResourceController extends Controller
     {
         $cfg = $this->cfg($resource);
         abort_if(($cfg['can_edit'] ?? true) === false, 404);
-        $item = $this->modelClass($cfg)::findOrFail($id);
+        $item = $this->findItem($cfg, $id);
 
-        return view('admin.resource.form', ['resource' => $resource, 'cfg' => $cfg, 'item' => $item, 'options' => $this->options($cfg)]);
+        return view('admin.resource.form', ['resource' => $resource, 'cfg' => $cfg, 'item' => $item, 'options' => $this->options($cfg, $item)]);
     }
 
     public function update(Request $request, string $resource, int $id)
     {
         $cfg = $this->cfg($resource);
         abort_if(($cfg['can_edit'] ?? true) === false, 404);
-        $item = $this->modelClass($cfg)::findOrFail($id);
+        $item = $this->findItem($cfg, $id);
+        $this->applyMenuLocation($request, $cfg);
 
-        $item->update($this->payload($request, $cfg, $item));
+        $item->update($this->menuAttributes($this->payload($request, $cfg, $item), $cfg));
 
         return redirect()->route('admin.resource.index', $resource)->with('success', $cfg['singular'].' updated.');
     }
@@ -83,7 +177,7 @@ class ResourceController extends Controller
     public function destroy(string $resource, int $id)
     {
         $cfg = $this->cfg($resource);
-        $item = $this->modelClass($cfg)::findOrFail($id);
+        $item = $this->findItem($cfg, $id);
 
         if (isset($item->image) && $item->image && ! str_starts_with($item->image, 'http')) {
             Storage::disk('public')->delete($item->image);
@@ -91,6 +185,37 @@ class ResourceController extends Controller
         $item->delete();
 
         return back()->with('success', $cfg['singular'].' deleted.');
+    }
+
+    protected function findItem(array $cfg, int $id)
+    {
+        $model = $this->modelClass($cfg);
+        $query = $model::query();
+        if (isset($cfg['menu_location'])) {
+            $query->where('location', $cfg['menu_location']);
+        }
+
+        return $query->findOrFail($id);
+    }
+
+    protected function applyMenuLocation(Request $request, array $cfg): void
+    {
+        if (isset($cfg['menu_location'])) {
+            $request->merge(['location' => $cfg['menu_location']]);
+        }
+    }
+
+    protected function menuAttributes(array $data, array $cfg): array
+    {
+        if (($cfg['model'] ?? null) === 'MenuItem' && isset($cfg['menu_location'])) {
+            $data['location'] = $cfg['menu_location'];
+            if ($cfg['menu_location'] === 'footer') {
+                $data['parent_id'] = null;
+                $data['menu_type'] = 'link';
+            }
+        }
+
+        return $data;
     }
 
     /** Validate + build the attribute array (handles checkboxes, images, slugs). */
@@ -116,6 +241,71 @@ class ResourceController extends Controller
             }
             if ($f['type'] === 'checkbox') {
                 $rule = 'nullable|boolean';
+            }
+            if ($f['type'] === 'url') {
+                $rule = [
+                    'required',
+                    'string',
+                    'max:1024',
+                    static function ($attribute, $value, $fail) {
+                        $isRelativePath = str_starts_with($value, '/') && ! str_starts_with($value, '//');
+                        $isAnchor = str_starts_with($value, '#');
+                        $scheme = parse_url($value, PHP_URL_SCHEME);
+                        $isWebUrl = filter_var($value, FILTER_VALIDATE_URL)
+                            && in_array(strtolower((string) $scheme), ['http', 'https'], true);
+
+                        if (! $isRelativePath && ! $isAnchor && ! $isWebUrl) {
+                            $fail('The URL must be a site path, anchor, or HTTP(S) link.');
+                        }
+                    },
+                ];
+            }
+            if ($cfg['model'] === 'MenuItem' && $f['name'] === 'parent_id') {
+                $rule = [
+                    'nullable',
+                    'integer',
+                    Rule::exists('menu_items', 'id')->where(function ($query) use ($item) {
+                        $query->whereNull('parent_id')
+                            ->where('location', 'header')
+                            ->whereIn('menu_type', ['dropdown', 'mega']);
+                        if ($item) {
+                            $query->where('id', '!=', $item->id);
+                        }
+                    }),
+                    static function ($attribute, $value, $fail) use ($item, $request) {
+                        if ($value && $request->input('location') !== 'header') {
+                            $fail('Submenu items can only be placed in the header.');
+                        }
+                        if ($item && $item->children()->exists() && ($value || $request->input('location') !== 'header')) {
+                            $fail('A menu item with children must remain a top-level header item.');
+                        }
+                    },
+                ];
+            }
+            if ($cfg['model'] === 'MenuItem' && $f['name'] === 'menu_type') {
+                $rule = [
+                    'required',
+                    Rule::in(['link', 'dropdown', 'mega']),
+                    static function ($attribute, $value, $fail) use ($item, $request) {
+                        if ($request->filled('parent_id') && $value !== 'link') {
+                            $fail('Submenu items must use the normal link style.');
+                        }
+                        if ($item && $item->children()->exists() && $value === 'link') {
+                            $fail('Choose Dropdown or Mega menu while this item has submenu items.');
+                        }
+                    },
+                ];
+            }
+            if ($cfg['model'] === 'MenuItem' && $f['name'] === 'location') {
+                $rule = [
+                    'required',
+                    Rule::in(['header', 'footer']),
+                    static function ($attribute, $value, $fail) use ($item) {
+                        if ($item && $item->children()->exists() && $value !== 'header') {
+                            $fail('A menu item with children must remain in the header.');
+                        }
+                    },
+                ];
             }
             if ($f['type'] === 'images') {
                 $rules[$f['name']] = 'nullable|array';
@@ -179,7 +369,7 @@ class ResourceController extends Controller
                     $data[$name] = $faqs ? json_encode($faqs, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null;
                     break;
                 default:
-                    $val = $validated[$name] ?? null;
+                    $val = $validated[$name] ?? ($f['default'] ?? null);
                     $data[$name] = ($val === '' || $val === null) ? (($f['type'] === 'number' && $name === 'sort_order') ? 0 : null) : $val;
             }
         }
@@ -204,12 +394,23 @@ class ResourceController extends Controller
         return $data;
     }
 
-    protected function options(array $cfg): array
+    protected function options(array $cfg, $item = null): array
     {
         $out = [];
         foreach ($cfg['fields'] as $f) {
             if (($f['type'] ?? '') === 'select' && isset($f['relation'])) {
                 [$m, $label] = $f['relation'];
+                if ($cfg['model'] === 'MenuItem' && $f['name'] === 'parent_id') {
+                    $query = MenuItem::whereNull('parent_id')
+                        ->where('location', 'header')
+                        ->whereIn('menu_type', ['dropdown', 'mega'])
+                        ->orderBy($label);
+                    if ($item) {
+                        $query->where('id', '!=', $item->id);
+                    }
+                    $out[$f['name']] = $query->pluck($label, 'id')->all();
+                    continue;
+                }
                 $out[$f['name']] = ('App\\Models\\'.$m)::orderBy($label)->pluck($label, 'id')->all();
             }
         }

@@ -34,7 +34,10 @@ class Yatra extends Model
 
     public function getHighlightListAttribute(): array
     {
-        return array_values(array_filter(array_map('trim', preg_split('/\R/', (string) $this->highlights))));
+        return array_values(array_filter(
+            array_map('trim', preg_split('/\R/', (string) $this->highlights)),
+            fn ($highlight) => $highlight !== '' && preg_match('/[\p{L}\p{N}]/u', $highlight) === 1
+        ));
     }
 
     public function getItineraryDaysAttribute(): array

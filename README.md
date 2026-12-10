@@ -27,6 +27,9 @@ Categories: Indian (East / West / North / South) and International.
 ## Admin panel
 Dashboard, Yatras, Categories, Banners, Guides, Blog, FAQs, Why-us points, Fleet, Affiliations,
 Enquiries (with status), Newsletter subscribers, Site settings (phone, WhatsApp, address, social links, about text).
+All listing screens include search. Under **Navigation Menus**, manage **Header Menu** and **Footer Menu** separately.
+Header links support dropdown/mega-menu children; footer links can be assigned to editable columns such as Explore
+or Destinations. Menu changes appear on desktop, mobile, and footer navigation.
 All CRUD screens are generated from `config/admin.php` - add a resource there (+ model & migration) for a new screen.
 
 ## Notes

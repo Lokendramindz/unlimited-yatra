@@ -3,11 +3,15 @@
 /*
  | Admin panel resource definitions.
  | Add a new entry here (+ model & migration) and a full CRUD screen appears automatically.
- | Field types: text, textarea, number, select, image, checkbox, date, email
+ | Field types: text, textarea, number, select, image, checkbox, date, email, url
  */
 
 $active = ['name' => 'is_active', 'label' => 'Active', 'type' => 'checkbox'];
 $sort   = ['name' => 'sort_order', 'label' => 'Sort order', 'type' => 'number', 'rules' => 'nullable|integer|min:0'];
+$menuLabelUrl = [
+    ['name' => 'label', 'label' => 'Menu label', 'type' => 'text', 'rules' => 'required|string|max:255'],
+    ['name' => 'url', 'label' => 'URL (site path or HTTP(S) link)', 'type' => 'url'],
+];
 
 return [
     'resources' => [
@@ -37,6 +41,32 @@ return [
                 ['name' => 'is_special', 'label' => 'Show in Special Yatra slider', 'type' => 'checkbox'],
                 ['name' => 'special_type', 'label' => 'Special yatra type (e.g. Jain Tirth, Buddhist, Vaishno Devi)', 'type' => 'text', 'rules' => 'nullable|max:100'],
                 $active, $sort,
+            ],
+        ],
+
+        'header-menus' => [
+            'model' => 'MenuItem', 'label' => 'Header Menu', 'singular' => 'Header menu item', 'icon' => '🔗',
+            'menu_location' => 'header',
+            'columns' => [['label', 'Label'], ['parent.label', 'Parent item'], ['url', 'URL'], ['menu_type', 'Display style'], ['is_active', 'Active', 'bool']],
+            'fields' => [
+                ...$menuLabelUrl,
+                ['name' => 'parent_id', 'label' => 'Parent item (first create a Dropdown/Mega parent)', 'type' => 'select', 'relation' => ['MenuItem', 'label'], 'nullable' => true, 'rules' => 'nullable|integer|exists:menu_items,id'],
+                ['name' => 'menu_type', 'label' => 'Display style (top-level items)', 'type' => 'select', 'options' => ['link' => 'Normal link', 'dropdown' => 'Dropdown', 'mega' => 'Mega menu'], 'default' => 'link', 'rules' => 'required|in:link,dropdown,mega'],
+                $sort,
+                $active,
+            ],
+        ],
+
+        'footer-menus' => [
+            'model' => 'MenuItem', 'label' => 'Footer Menu', 'singular' => 'Footer menu item', 'icon' => '🔗',
+            'menu_location' => 'footer',
+            'columns' => [['label', 'Label'], ['footer_column', 'Column'], ['url', 'URL'], ['is_active', 'Active', 'bool']],
+            'fields' => [
+                ...$menuLabelUrl,
+                ['name' => 'footer_column', 'label' => 'Footer column (e.g. Explore, Destinations)', 'type' => 'text', 'default' => 'Explore', 'rules' => 'required|string|max:80'],
+                ['name' => 'column_order', 'label' => 'Footer column order', 'type' => 'number', 'default' => 0, 'rules' => 'nullable|integer|min:0|max:1000'],
+                $sort,
+                $active,
             ],
         ],
 

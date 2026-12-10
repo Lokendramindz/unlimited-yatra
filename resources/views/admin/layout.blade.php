@@ -12,12 +12,20 @@
     <aside class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-slate-900 text-slate-200 overflow-y-auto transform -translate-x-full lg:translate-x-0 transition"
            :class="{ 'translate-x-0': nav }">
         <div class="px-5 py-5 text-xl font-bold text-white border-b border-slate-700">🕉️ Unlimited Yatra</div>
-        <nav class="p-3 space-y-1 text-sm" x-data="{ websiteSettingsOpen: {{ request()->routeIs('admin.settings*', 'admin.website-settings*') ? 'true' : 'false' }} }">
+        <nav class="p-3 space-y-1 text-sm" x-data="{ navigationMenusOpen: {{ in_array(request()->route('resource'), ['header-menus', 'footer-menus'], true) ? 'true' : 'false' }}, websiteSettingsOpen: {{ request()->routeIs('admin.settings*', 'admin.website-settings*') ? 'true' : 'false' }} }">
             <a href="{{ route('admin.dashboard') }}" class="block px-3 py-2 rounded hover:bg-slate-800 {{ request()->routeIs('admin.dashboard') ? 'bg-slate-800' : '' }}">📊 Dashboard</a>
             @foreach (config('admin.resources') as $key => $r)
+                @continue(in_array($key, ['header-menus', 'footer-menus'], true))
                 <a href="{{ route('admin.resource.index', $key) }}"
                    class="block px-3 py-2 rounded hover:bg-slate-800 {{ request()->route('resource') === $key ? 'bg-orange-600 text-white' : '' }}">{{ $r['icon'] }} {{ $r['label'] }}</a>
             @endforeach
+            <button type="button" @click="navigationMenusOpen = !navigationMenusOpen" :aria-expanded="navigationMenusOpen" class="flex w-full items-center justify-between px-3 py-2 rounded hover:bg-slate-800 {{ in_array(request()->route('resource'), ['header-menus', 'footer-menus'], true) ? 'text-white' : '' }}">
+                <span>🔗 Navigation Menus</span><span aria-hidden="true" x-text="navigationMenusOpen ? '−' : '+'"></span>
+            </button>
+            <div x-show="navigationMenusOpen" x-cloak class="ml-4 space-y-1 border-l border-slate-700 pl-2">
+                <a href="{{ route('admin.resource.index', 'header-menus') }}" class="block px-3 py-2 rounded hover:bg-slate-800 {{ request()->route('resource') === 'header-menus' ? 'bg-orange-600 text-white' : '' }}">Header Menu</a>
+                <a href="{{ route('admin.resource.index', 'footer-menus') }}" class="block px-3 py-2 rounded hover:bg-slate-800 {{ request()->route('resource') === 'footer-menus' ? 'bg-orange-600 text-white' : '' }}">Footer Menu</a>
+            </div>
             <button type="button" @click="websiteSettingsOpen = !websiteSettingsOpen" :aria-expanded="websiteSettingsOpen" class="flex w-full items-center justify-between px-3 py-2 rounded hover:bg-slate-800 {{ request()->routeIs('admin.settings*', 'admin.website-settings*') ? 'text-white' : '' }}">
                 <span>⚙️ Website Settings</span><span aria-hidden="true" x-text="websiteSettingsOpen ? '−' : '+'"></span>
             </button>
