@@ -27,6 +27,7 @@
     @endphp
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    @if (!empty($site['favicon']))<link rel="icon" href="{{ \Illuminate\Support\Facades\Storage::url($site['favicon']) }}">@endif
     <title>{{ $metaTitle }}</title>
     <meta name="description" content="{{ $metaDescription }}">
     <meta name="robots" content="@yield('robots', 'index,follow')">
@@ -135,8 +136,12 @@
 <header class="sticky top-0 z-40 border-b border-gray-100 bg-white shadow-sm" x-data="{ open:false }">
     <div class="max-w-7xl mx-auto px-4 h-[76px] flex items-center justify-between gap-6">
         <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-2 text-maroon-800">
-            <span aria-hidden="true" class="inline-flex h-10 w-10 items-center justify-center bg-[#f05264] text-xs font-bold text-white">UY</span>
-            <span class="font-display text-xl font-bold leading-tight sm:text-2xl">{{ $site['site_name'] ?? 'Unlimited Yatra' }}</span>
+            @if (!empty($site['header_logo']))
+                <img src="{{ \Illuminate\Support\Facades\Storage::url($site['header_logo']) }}" alt="{{ $site['site_name'] ?? 'Unlimited Yatra' }}" class="max-h-12 max-w-40 object-contain">
+            @else
+                <span aria-hidden="true" class="inline-flex h-10 w-10 items-center justify-center bg-[#f05264] text-xs font-bold text-white">UY</span>
+                <span class="font-display text-xl font-bold leading-tight sm:text-2xl">{{ $site['site_name'] ?? 'Unlimited Yatra' }}</span>
+            @endif
         </a>
         <nav class="hidden lg:flex items-center gap-6 text-[13px] font-semibold uppercase text-gray-700">
             <a href="{{ route('home') }}" class="transition hover:text-saffron-600">Home</a>
@@ -159,8 +164,8 @@
             <a href="{{ route('fleet') }}" class="transition hover:text-saffron-600">Transport Rental</a>
             <a href="{{ route('blog.index') }}" class="transition hover:text-saffron-600">Blog</a>
             <a href="{{ route('contact') }}" class="transition hover:text-saffron-600">Contact us</a>
-            <a href="{{ route('contact') }}" class="site-btn site-btn-primary text-xs">
-                <span aria-hidden="true">✣</span> Plan your yatra
+            <a href="{{ $site['header_cta_link'] ?? route('contact') }}" class="site-btn site-btn-primary text-xs">
+                <span aria-hidden="true">✣</span> {{ $site['header_cta_text'] ?? 'Plan your yatra' }}
             </a>
         </nav>
         <button type="button" class="inline-flex h-10 w-10 items-center justify-center border border-gray-200 text-2xl text-maroon-800 lg:hidden" @click="open = !open" :aria-expanded="open" aria-label="Toggle navigation">☰</button>
@@ -178,7 +183,7 @@
             <a class="block py-2 font-medium" href="{{ route('fleet') }}">Transport Rental</a>
             <a class="block py-2 font-medium" href="{{ route('blog.index') }}">Blog</a>
             <a class="block py-2 font-medium" href="{{ route('contact') }}">Contact us</a>
-            <a class="site-btn site-btn-primary mt-2" href="{{ route('contact') }}">Plan your yatra</a>
+            <a class="site-btn site-btn-primary mt-2" href="{{ $site['header_cta_link'] ?? route('contact') }}">{{ $site['header_cta_text'] ?? 'Plan your yatra' }}</a>
         </div>
     </nav>
 </header>
@@ -210,8 +215,14 @@
 <footer class="border-t-4 border-[#f05264] bg-[#102f3b] text-sm text-slate-200">
     <div class="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-8 px-4 py-10 sm:gap-x-10 sm:py-12 xl:grid-cols-4">
         <div class="col-span-2 min-w-0 xl:col-span-1">
-            <h4 class="mb-4 flex items-center gap-3 font-display text-xl text-white"><span aria-hidden="true" class="inline-flex h-10 w-10 items-center justify-center rounded bg-[#f05264] text-xs font-bold font-sans">UY</span>{{ $site['site_name'] ?? 'Unlimited Yatra' }}</h4>
-            <p class="max-w-xs leading-relaxed text-slate-300">{{ $site['tagline'] ?? '' }}</p>
+            <h4 class="mb-4 flex items-center gap-3 font-display text-xl text-white">
+                @if (!empty($site['footer_logo']))
+                    <img src="{{ \Illuminate\Support\Facades\Storage::url($site['footer_logo']) }}" alt="{{ $site['site_name'] ?? 'Unlimited Yatra' }}" class="max-h-12 max-w-48 object-contain">
+                @else
+                    <span aria-hidden="true" class="inline-flex h-10 w-10 items-center justify-center rounded bg-[#f05264] text-xs font-bold font-sans">UY</span>{{ $site['site_name'] ?? 'Unlimited Yatra' }}
+                @endif
+            </h4>
+            <p class="max-w-xs leading-relaxed text-slate-300">{{ $site['footer_description'] ?? ($site['tagline'] ?? '') }}</p>
             <div class="mt-5 flex flex-wrap gap-2">
                 @foreach (['facebook' => 'Facebook', 'instagram' => 'Instagram', 'youtube' => 'YouTube', 'twitter' => 'X', 'linkedin' => 'LinkedIn', 'whatsapp' => 'WhatsApp'] as $k => $label)
                     @if (!empty($site[$k]))
@@ -267,7 +278,7 @@
     </div>
     <div class="border-t border-white/10 bg-black/10">
         <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-4 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
-            <p>© {{ date('Y') }} {{ $site['site_name'] ?? 'Unlimited Yatra' }}. All rights reserved.</p>
+            <p>{{ $site['footer_copyright'] ?? ('© '.date('Y').' '.($site['site_name'] ?? 'Unlimited Yatra').'. All rights reserved.') }}</p>
             <div class="flex flex-wrap gap-x-5 gap-y-2">
                 <a href="{{ route('page.show', 'privacy-policy') }}" class="transition hover:text-white">Privacy Policy</a>
                 <a href="{{ route('page.show', 'terms-and-conditions') }}" class="transition hover:text-white">Terms &amp; Conditions</a>

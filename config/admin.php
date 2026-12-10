@@ -234,4 +234,14 @@ return [
         'twitter' => 'X (Twitter) URL',
         'linkedin' => 'LinkedIn URL',
     ],
+
+    'website_settings' => [
+        'header_logo' => ['label' => 'Header logo', 'type' => 'image'],
+        'header_cta_text' => ['label' => 'Header button text', 'type' => 'text'],
+        'header_cta_link' => ['label' => 'Header button link', 'type' => 'text'],
+        'footer_logo' => ['label' => 'Footer logo', 'type' => 'image'],
+        'footer_description' => ['label' => 'Footer description', 'type' => 'textarea'],
+        'footer_copyright' => ['label' => 'Footer copyright text', 'type' => 'text'],
+        'favicon' => ['label' => 'Favicon icon (PNG, ICO, JPG, or WebP)', 'type' => 'favicon'],
+    ],
 ];

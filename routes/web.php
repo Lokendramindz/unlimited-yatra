@@ -60,6 +60,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/', [Admin\DashboardController::class, 'index'])->name('dashboard');
         Route::get('settings', [Admin\SettingController::class, 'edit'])->name('settings');
         Route::post('settings', [Admin\SettingController::class, 'update'])->name('settings.update');
+        Route::get('website-settings', [Admin\SettingController::class, 'editWebsite'])->name('website-settings');
+        Route::post('website-settings', [Admin\SettingController::class, 'updateWebsite'])->name('website-settings.update');
 
         Route::get('{resource}', [Admin\ResourceController::class, 'index'])->name('resource.index');
         Route::get('{resource}/create', [Admin\ResourceController::class, 'create'])->name('resource.create');

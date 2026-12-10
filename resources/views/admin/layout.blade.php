@@ -12,13 +12,19 @@
     <aside class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-slate-900 text-slate-200 overflow-y-auto transform -translate-x-full lg:translate-x-0 transition"
            :class="{ 'translate-x-0': nav }">
         <div class="px-5 py-5 text-xl font-bold text-white border-b border-slate-700">🕉️ Unlimited Yatra</div>
-        <nav class="p-3 space-y-1 text-sm">
+        <nav class="p-3 space-y-1 text-sm" x-data="{ websiteSettingsOpen: {{ request()->routeIs('admin.settings*', 'admin.website-settings*') ? 'true' : 'false' }} }">
             <a href="{{ route('admin.dashboard') }}" class="block px-3 py-2 rounded hover:bg-slate-800 {{ request()->routeIs('admin.dashboard') ? 'bg-slate-800' : '' }}">📊 Dashboard</a>
             @foreach (config('admin.resources') as $key => $r)
                 <a href="{{ route('admin.resource.index', $key) }}"
                    class="block px-3 py-2 rounded hover:bg-slate-800 {{ request()->route('resource') === $key ? 'bg-orange-600 text-white' : '' }}">{{ $r['icon'] }} {{ $r['label'] }}</a>
             @endforeach
-            <a href="{{ route('admin.settings') }}" class="block px-3 py-2 rounded hover:bg-slate-800 {{ request()->routeIs('admin.settings') ? 'bg-orange-600 text-white' : '' }}">⚙️ Site Settings</a>
+            <button type="button" @click="websiteSettingsOpen = !websiteSettingsOpen" :aria-expanded="websiteSettingsOpen" class="flex w-full items-center justify-between px-3 py-2 rounded hover:bg-slate-800 {{ request()->routeIs('admin.settings*', 'admin.website-settings*') ? 'text-white' : '' }}">
+                <span>⚙️ Website Settings</span><span aria-hidden="true" x-text="websiteSettingsOpen ? '−' : '+'"></span>
+            </button>
+            <div x-show="websiteSettingsOpen" x-cloak class="ml-4 space-y-1 border-l border-slate-700 pl-2">
+                <a href="{{ route('admin.settings') }}" class="block px-3 py-2 rounded hover:bg-slate-800 {{ request()->routeIs('admin.settings') ? 'bg-orange-600 text-white' : '' }}">General</a>
+                <a href="{{ route('admin.website-settings') }}" class="block px-3 py-2 rounded hover:bg-slate-800 {{ request()->routeIs('admin.website-settings*') ? 'bg-orange-600 text-white' : '' }}">Header &amp; Footer</a>
+            </div>
             <a href="{{ route('home') }}" target="_blank" class="block px-3 py-2 rounded hover:bg-slate-800">🌐 View website</a>
         </nav>
     </aside>
