@@ -5,6 +5,9 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Models\Fleet;
 use App\Models\Review;
+use App\Models\Category;
+use App\Models\MenuItem;
+use App\Models\Yatra;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -74,6 +77,150 @@ class ExampleTest extends TestCase
             ->assertOk()
             ->assertSee('aria-label="List view"', false)
             ->assertSee('flex flex-col gap-4', false);
+    }
+
+    public function test_admin_can_filter_yatras_by_search_status_type_category_and_featured(): void
+    {
+        $domestic = Category::create([
+            'name' => 'Pilgrimage',
+            'slug' => 'filter-pilgrimage',
+            'type' => 'domestic',
+        ]);
+        $international = Category::create([
+            'name' => 'International',
+            'slug' => 'filter-international',
+            'type' => 'international',
+        ]);
+
+        Yatra::create([
+            'category_id' => $domestic->id,
+            'title' => 'Sacred Journey',
+            'slug' => 'filter-sacred-journey',
+            'destination' => 'Varanasi',
+            'is_active' => true,
+            'is_featured' => true,
+        ]);
+        Yatra::create([
+            'category_id' => $domestic->id,
+            'title' => 'Inactive Varanasi Tour',
+            'slug' => 'filter-inactive-varanasi',
+            'destination' => 'Varanasi',
+            'is_active' => false,
+            'is_featured' => true,
+        ]);
+        Yatra::create([
+            'category_id' => $international->id,
+            'title' => 'International Sacred Journey',
+            'slug' => 'filter-international-journey',
+            'destination' => 'Nepal',
+            'is_active' => true,
+            'is_featured' => false,
+        ]);
+
+        $this->actingAs(User::factory()->create(['is_admin' => true]))
+            ->get(route('admin.resource.index', ['yatras', 'search' => 'Sacred', 'status' => 'active', 'type' => 'domestic', 'category_id' => $domestic->id, 'featured' => 'yes']))
+            ->assertOk()
+            ->assertSee('Sacred Journey')
+            ->assertDontSee('Inactive Varanasi Tour')
+            ->assertDontSee('International Sacred Journey')
+            ->assertSee('name="search" value="Sacred"', false)
+            ->assertSee('for="filter-status"', false);
+
+        $this->get(route('admin.resource.index', ['yatras', 'search' => 'Varanasi']))
+            ->assertOk()
+            ->assertSee('Sacred Journey')
+            ->assertSee('Inactive Varanasi Tour')
+            ->assertDontSee('International Sacred Journey');
+    }
+
+    public function test_admin_listing_search_works_for_non_yatra_resources(): void
+    {
+        Fleet::create(['name' => 'Searchable Coach']);
+        Fleet::create(['name' => 'Different Vehicle']);
+
+        $this->actingAs(User::factory()->create(['is_admin' => true]))
+            ->get(route('admin.resource.index', ['resource' => 'fleets', 'search' => 'Searchable']))
+            ->assertOk()
+            ->assertSee('name="search"', false)
+            ->assertSee('Searchable Coach')
+            ->assertDontSee('Different Vehicle');
+    }
+
+    public function test_admin_manages_dynamic_header_and_footer_navigation(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $this->actingAs($admin)
+            ->get(route('admin.resource.create', 'header-menus'))
+            ->assertOk()
+            ->assertSee('Header Menu')
+            ->assertSee('Footer Menu')
+            ->assertSee('placeholder="/about-us or https://example.com"', false);
+
+        $this->post(route('admin.resource.store', 'header-menus'), [
+            'label' => 'Header custom link',
+            'url' => '/custom-header',
+            'menu_type' => 'dropdown',
+            'sort_order' => 100,
+            'is_active' => '1',
+        ])->assertRedirect(route('admin.resource.index', 'header-menus'));
+
+        $parent = MenuItem::where('label', 'Header custom link')->firstOrFail();
+        $this->post(route('admin.resource.store', 'header-menus'), [
+            'label' => 'Header child link',
+            'url' => '/custom-header-child',
+            'parent_id' => $parent->id,
+            'menu_type' => 'link',
+            'sort_order' => 1,
+            'is_active' => '1',
+        ])->assertRedirect(route('admin.resource.index', 'header-menus'));
+
+        $this->post(route('admin.resource.store', 'footer-menus'), [
+            'label' => 'Footer custom link',
+            'url' => '/custom-footer',
+            'footer_column' => 'Destinations',
+            'column_order' => 1,
+            'sort_order' => 100,
+            'is_active' => '1',
+        ])->assertRedirect(route('admin.resource.index', 'footer-menus'));
+
+        $this->assertDatabaseHas('menu_items', ['label' => 'Header custom link', 'location' => 'header']);
+        $this->assertDatabaseHas('menu_items', ['label' => 'Header child link', 'parent_id' => $parent->id]);
+        $this->assertDatabaseHas('menu_items', ['label' => 'Footer custom link', 'location' => 'footer']);
+
+        $this->get(route('admin.resource.index', 'header-menus'))
+            ->assertOk()
+            ->assertSee('Header custom link')
+            ->assertDontSee('Footer custom link');
+        $this->get(route('admin.resource.index', 'footer-menus'))
+            ->assertOk()
+            ->assertSee('Footer custom link')
+            ->assertDontSee('Header custom link');
+        $this->get(route('admin.resource.edit', ['footer-menus', $parent->id]))->assertNotFound();
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('data-menu-type="mega"', false)
+            ->assertSee('href="/yatras?region=east"', false)
+            ->assertSee('Header custom link')
+            ->assertSee('href="/custom-header"', false)
+            ->assertSee('Header child link')
+            ->assertSee('data-menu-type="dropdown"', false)
+            ->assertSee('Footer custom link')
+            ->assertSee('href="/custom-footer"', false)
+            ->assertSee('Destinations');
+
+        $this->from(route('admin.resource.create', 'header-menus'))
+            ->post(route('admin.resource.store', 'header-menus'), [
+                'label' => 'Unsafe link',
+                'url' => 'javascript:alert(1)',
+                'menu_type' => 'link',
+                'sort_order' => 101,
+                'is_active' => '1',
+            ])
+            ->assertSessionHasErrors('url');
+
+        $this->assertDatabaseMissing('menu_items', ['label' => 'Unsafe link']);
+        $this->assertTrue(MenuItem::where('label', 'Header custom link')->exists());
     }
 
     public function test_transport_listing_detail_and_booking_enquiry_work(): void

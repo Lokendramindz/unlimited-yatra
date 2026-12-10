@@ -118,7 +118,6 @@
             @endif
         </div>
         <div class="flex shrink-0 items-center gap-3 bg-[#f05264] px-4 sm:px-6">
-            <a href="{{ route('blog.index') }}" class="hidden sm:inline hover:text-white/75">Blog</a>
             <span class="hidden md:inline">Follow us on</span>
             @foreach (['facebook' => 'f', 'instagram' => '◎', 'twitter' => 'X', 'youtube' => '▶'] as $key => $mark)
                 @if (!empty($site[$key]))
@@ -144,26 +143,25 @@
             @endif
         </a>
         <nav class="hidden lg:flex items-center gap-6 text-[13px] font-semibold uppercase text-gray-700">
-            <a href="{{ route('home') }}" class="transition hover:text-saffron-600">Home</a>
-            <a href="{{ route('about') }}" class="transition hover:text-saffron-600">About us</a>
-            <div class="group relative">
-                <a href="{{ route('yatras.index') }}" class="inline-flex items-center gap-1 py-7 transition hover:text-saffron-600">
-                    Destinations
-                    <svg class="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:rotate-180" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                        <path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </a>
-                <div class="invisible absolute left-0 top-full min-w-52 translate-y-2 border-t-2 border-saffron-500 bg-white py-2 opacity-0 shadow-xl transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
-                    @foreach (['east' => 'East India', 'west' => 'West India', 'north' => 'North India', 'south' => 'South India'] as $region => $label)
-                        <a href="{{ route('yatras.index', ['region' => $region]) }}" class="block px-5 py-2.5 normal-case hover:bg-orange-50 hover:text-saffron-700">{{ $label }}</a>
-                    @endforeach
-                    <a href="{{ route('yatras.index', ['type' => 'international']) }}" class="block px-5 py-2.5 normal-case hover:bg-orange-50 hover:text-saffron-700">International</a>
-                </div>
-            </div>
-            <a href="{{ route('yatras.index', ['special' => 1]) }}" class="transition hover:text-saffron-600">Special yatras</a>
-            <a href="{{ route('fleet') }}" class="transition hover:text-saffron-600">Transport Rental</a>
-            <a href="{{ route('blog.index') }}" class="transition hover:text-saffron-600">Blog</a>
-            <a href="{{ route('contact') }}" class="transition hover:text-saffron-600">Contact us</a>
+            @foreach ($headerMenuItems as $menuItem)
+                @if ($menuItem->children->isNotEmpty())
+                    <div class="group relative">
+                        <a href="{{ $menuItem->url }}" aria-haspopup="true" class="inline-flex items-center gap-1 py-7 transition hover:text-saffron-600">
+                            {{ $menuItem->label }}
+                            <svg class="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:rotate-180" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                <path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </a>
+                        <div data-menu-type="{{ $menuItem->menu_type }}" class="{{ $menuItem->menu_type === 'mega' ? 'w-[min(48rem,calc(100vw-2rem))] grid grid-cols-2 gap-2 p-4 lg:grid-cols-3' : 'min-w-52 py-2' }} invisible absolute left-0 top-full -translate-y-2 border-t-2 border-saffron-500 bg-white opacity-0 shadow-xl transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
+                            @foreach ($menuItem->children as $child)
+                                <a href="{{ $child->url }}" class="{{ $menuItem->menu_type === 'mega' ? 'rounded-lg px-4 py-3 normal-case hover:bg-orange-50 hover:text-saffron-700' : 'block px-5 py-2.5 normal-case hover:bg-orange-50 hover:text-saffron-700' }}">{{ $child->label }}</a>
+                            @endforeach
+                        </div>
+                    </div>
+                @else
+                    <a href="{{ $menuItem->url }}" class="transition hover:text-saffron-600">{{ $menuItem->label }}</a>
+                @endif
+            @endforeach
             <a href="{{ $site['header_cta_link'] ?? route('contact') }}" class="site-btn site-btn-primary text-xs">
                 <span aria-hidden="true">✣</span> {{ $site['header_cta_text'] ?? 'Plan your yatra' }}
             </a>
@@ -172,17 +170,12 @@
     </div>
     <nav class="border-t border-gray-100 bg-white px-4 py-4 text-sm lg:hidden" x-show="open" x-cloak style="display:none">
         <div class="mx-auto max-w-7xl space-y-1">
-            <a class="block py-2 font-medium" href="{{ route('home') }}">Home</a>
-            <a class="block py-2 font-medium" href="{{ route('about') }}">About us</a>
-            <p class="pt-2 text-[10px] font-semibold uppercase text-gray-400">Destinations</p>
-            @foreach (['east' => 'East India', 'west' => 'West India', 'north' => 'North India', 'south' => 'South India'] as $region => $label)
-                <a class="block py-1.5 pl-3 text-gray-600" href="{{ route('yatras.index', ['region' => $region]) }}">{{ $label }}</a>
+            @foreach ($headerMenuItems as $menuItem)
+                <a class="block py-2 font-medium" href="{{ $menuItem->url }}">{{ $menuItem->label }}</a>
+                @foreach ($menuItem->children as $child)
+                    <a class="block py-1.5 pl-4 text-gray-600" href="{{ $child->url }}">{{ $child->label }}</a>
+                @endforeach
             @endforeach
-            <a class="block py-1.5 pl-3 text-gray-600" href="{{ route('yatras.index', ['type' => 'international']) }}">International</a>
-            <a class="block py-2 font-medium" href="{{ route('yatras.index', ['special' => 1]) }}">Special yatras</a>
-            <a class="block py-2 font-medium" href="{{ route('fleet') }}">Transport Rental</a>
-            <a class="block py-2 font-medium" href="{{ route('blog.index') }}">Blog</a>
-            <a class="block py-2 font-medium" href="{{ route('contact') }}">Contact us</a>
             <a class="site-btn site-btn-primary mt-2" href="{{ $site['header_cta_link'] ?? route('contact') }}">{{ $site['header_cta_text'] ?? 'Plan your yatra' }}</a>
         </div>
     </nav>
@@ -213,7 +206,7 @@
 
 {{-- Footer --}}
 <footer class="border-t-4 border-[#f05264] bg-[#102f3b] text-sm text-slate-200">
-    <div class="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-8 px-4 py-10 sm:gap-x-10 sm:py-12 xl:grid-cols-4">
+    <div class="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-8 px-4 py-10 sm:grid-cols-3 sm:gap-x-10 sm:py-12 xl:grid-cols-5">
         <div class="col-span-2 min-w-0 xl:col-span-1">
             <h4 class="mb-4 flex items-center gap-3 font-display text-xl text-white">
                 @if (!empty($site['footer_logo']))
@@ -245,29 +238,17 @@
                 @endforeach
             </div>
         </div>
-        <div class="min-w-0">
-            <h4 class="mb-4 flex items-center gap-3 font-semibold text-white"><span aria-hidden="true" class="h-5 w-1 bg-[#f05264]"></span>Explore</h4>
-            <ul class="space-y-2.5 text-slate-300">
-                <li><a href="{{ route('home') }}" class="transition hover:text-amber-300">Home</a></li>
-                <li><a href="{{ route('yatras.index') }}" class="transition hover:text-amber-300">All Yatras</a></li>
-                <li><a href="{{ route('yatras.index', ['special' => 1]) }}" class="transition hover:text-amber-300">Special Yatras</a></li>
-                <li><a href="{{ route('about') }}" class="transition hover:text-amber-300">About Us</a></li>
-                <li><a href="{{ route('guides') }}" class="transition hover:text-amber-300">Our Guides</a></li>
-                <li><a href="{{ route('fleet') }}" class="transition hover:text-amber-300">Transport Rental</a></li>
-                <li><a href="{{ route('faqs') }}" class="transition hover:text-amber-300">FAQs</a></li>
-                <li><a href="{{ route('blog.index') }}" class="transition hover:text-amber-300">News & Blog</a></li>
-                <li><a href="{{ route('contact') }}" class="transition hover:text-amber-300">Contact Us</a></li>
-            </ul>
-        </div>
-        <div class="min-w-0">
-            <h4 class="mb-4 flex items-center gap-3 font-semibold text-white"><span aria-hidden="true" class="h-5 w-1 bg-[#f05264]"></span>Destinations</h4>
-            <ul class="space-y-2.5 text-slate-300">
-                @foreach ($menuCategories as $cat)
-                    <li><a href="{{ route('yatras.index', ['category' => $cat->slug]) }}" class="transition hover:text-amber-300">{{ $cat->name }}</a></li>
-                @endforeach
-            </ul>
-        </div>
-        <div class="col-span-2 min-w-0 xl:col-span-1">
+        @foreach ($footerMenuItems->groupBy('footer_column') as $columnLabel => $columnItems)
+            <div class="min-w-0">
+                <h4 class="mb-4 flex items-center gap-3 font-semibold text-white"><span aria-hidden="true" class="h-5 w-1 bg-[#f05264]"></span>{{ $columnLabel ?: 'Explore' }}</h4>
+                <ul class="space-y-2.5 text-slate-300">
+                    @foreach ($columnItems as $menuItem)
+                        <li><a href="{{ $menuItem->url }}" class="transition hover:text-amber-300">{{ $menuItem->label }}</a></li>
+                    @endforeach
+                </ul>
+            </div>
+        @endforeach
+        <div class="col-span-2 min-w-0 sm:col-span-1">
             <h4 class="mb-4 flex items-center gap-3 font-semibold text-white"><span aria-hidden="true" class="h-5 w-1 bg-[#f05264]"></span>Get in touch</h4>
             <div class="space-y-3 text-slate-300">
                 @if (!empty($site['address']))<p class="flex gap-3"><span class="text-amber-300" aria-hidden="true">⌖</span><span>{{ $site['address'] }}</span></p>@endif
@@ -279,10 +260,6 @@
     <div class="border-t border-white/10 bg-black/10">
         <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-4 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
             <p>{{ $site['footer_copyright'] ?? ('© '.date('Y').' '.($site['site_name'] ?? 'Unlimited Yatra').'. All rights reserved.') }}</p>
-            <div class="flex flex-wrap gap-x-5 gap-y-2">
-                <a href="{{ route('page.show', 'privacy-policy') }}" class="transition hover:text-white">Privacy Policy</a>
-                <a href="{{ route('page.show', 'terms-and-conditions') }}" class="transition hover:text-white">Terms &amp; Conditions</a>
-            </div>
         </div>
     </div>
 </footer>

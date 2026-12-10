@@ -31,4 +31,11 @@ class YatraItineraryTest extends TestCase
             ['title' => 'Day 2', 'content' => 'Main temple darshan'],
         ], $yatra->itinerary_days);
     }
+
+    public function test_it_ignores_blank_and_unreadable_icon_only_highlights(): void
+    {
+        $yatra = new Yatra(['highlights' => "Darshan at the main temple\n \n\u{FFFD}\n\u{1F4CD}"]);
+
+        $this->assertSame(['Darshan at the main temple'], $yatra->highlight_list);
+    }
 }
