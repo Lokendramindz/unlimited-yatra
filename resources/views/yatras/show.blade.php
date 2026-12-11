@@ -3,6 +3,15 @@
 @section('description', \Illuminate\Support\Str::limit(strip_tags($yatra->short_description ?: $yatra->description), 160, ''))
 @section('image', $yatra->image_url)
 @php
+    $yatraFaqSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'FAQPage',
+        'mainEntity' => collect($yatra->faq_list)->map(fn ($faq) => [
+            '@type' => 'Question',
+            'name' => $faq['question'],
+            'acceptedAnswer' => ['@type' => 'Answer', 'text' => $faq['answer']],
+        ])->values()->all(),
+    ];
     $tripSchema = [
         '@context' => 'https://schema.org',
         '@type' => 'TouristTrip',
@@ -24,6 +33,68 @@
 @endphp
 @push('head')
 <script type="application/ld+json">@json($tripSchema)</script>
+@if ($yatra->faq_list)<script type="application/ld+json">@json($yatraFaqSchema)</script>@endif
+@endpush
+@push('scripts')
+<script>
+    (() => {
+        const nav = document.querySelector('[data-yatra-section-nav]');
+        if (!nav) return;
+
+        const links = Array.from(nav.querySelectorAll('[data-yatra-section-link]'));
+        const sections = links
+            .map((link) => document.querySelector(link.getAttribute('href')))
+            .filter(Boolean);
+        let frame = null;
+
+        const updateActiveLink = () => {
+            const threshold = nav.getBoundingClientRect().bottom + 16;
+            let activeSection = sections[0];
+
+            sections.forEach((section) => {
+                if (section.getBoundingClientRect().top <= threshold) activeSection = section;
+            });
+
+            links.forEach((link) => {
+                const isActive = link.getAttribute('href') === `#${activeSection.id}`;
+                link.classList.toggle('border-saffron-600', isActive);
+                link.classList.toggle('text-saffron-700', isActive);
+                link.classList.toggle('border-transparent', !isActive);
+                link.classList.toggle('text-gray-600', !isActive);
+                if (isActive) link.setAttribute('aria-current', 'location');
+                else link.removeAttribute('aria-current');
+            });
+
+            frame = null;
+        };
+
+        const scheduleUpdate = () => {
+            if (frame === null) frame = window.requestAnimationFrame(updateActiveLink);
+        };
+
+        window.addEventListener('scroll', scheduleUpdate, { passive: true });
+        window.addEventListener('resize', scheduleUpdate);
+        updateActiveLink();
+
+        const popularSwiper = document.querySelector('.popularYatraSwiper');
+        if (popularSwiper && typeof window.Swiper === 'function') {
+            new Swiper(popularSwiper, {
+                slidesPerView: 1.15,
+                spaceBetween: 16,
+                pagination: { el: '.popularYatraSwiper .swiper-pagination', clickable: true },
+                navigation: {
+                    nextEl: '.popularYatraSwiper .swiper-button-next',
+                    prevEl: '.popularYatraSwiper .swiper-button-prev',
+                },
+                breakpoints: {
+                    640: { slidesPerView: 2 },
+                    1024: { slidesPerView: 3 },
+                    1280: { slidesPerView: 4 },
+                },
+            });
+        }
+    })();
+</script>
 @endpush
 @section('content')
 @include('partials.page-hero', ['heroTitle' => $yatra->title, 'heroSub' => $yatra->short_description, 'heroImage' => $yatra->image_url,
@@ -41,19 +112,20 @@
 
 <section class="max-w-7xl mx-auto px-4 py-12 grid grid-cols-1 lg:grid-cols-3 gap-10">
     <div class="lg:col-span-2 min-w-0" x-data="{ lightbox: null }">
-        <nav aria-label="Yatra details sections" class="sticky top-[76px] z-20 -mx-4 border-b border-gray-200 bg-white/95 px-4 backdrop-blur">
+        <nav data-yatra-section-nav aria-label="Yatra details sections" class="sticky top-[76px] z-20 -mx-4 border-b border-gray-200 bg-white/95 px-4 backdrop-blur">
             <div class="flex gap-2 overflow-x-auto text-sm font-medium">
-                <a href="#overview" class="shrink-0 border-b-2 border-transparent px-3 py-4 text-gray-600 hover:border-saffron-600 hover:text-saffron-700">Overview</a>
-                <a href="#itinerary" class="shrink-0 border-b-2 border-transparent px-3 py-4 text-gray-600 hover:border-saffron-600 hover:text-saffron-700">Itinerary</a>
-                <a href="#inclusions" class="shrink-0 border-b-2 border-transparent px-3 py-4 text-gray-600 hover:border-saffron-600 hover:text-saffron-700">Inclusions</a>
-                <a href="#gallery" class="shrink-0 border-b-2 border-transparent px-3 py-4 text-gray-600 hover:border-saffron-600 hover:text-saffron-700">Gallery</a>
+                <a href="#overview" data-yatra-section-link aria-current="location" class="shrink-0 border-b-2 border-saffron-600 px-3 py-4 text-saffron-700 hover:border-saffron-600 hover:text-saffron-700">Overview</a>
+                <a href="#itinerary" data-yatra-section-link class="shrink-0 border-b-2 border-transparent px-3 py-4 text-gray-600 hover:border-saffron-600 hover:text-saffron-700">Itinerary</a>
+                <a href="#inclusions" data-yatra-section-link class="shrink-0 border-b-2 border-transparent px-3 py-4 text-gray-600 hover:border-saffron-600 hover:text-saffron-700">Inclusions</a>
+                @if ($yatra->faq_list)<a href="#yatra-faqs" data-yatra-section-link class="shrink-0 border-b-2 border-transparent px-3 py-4 text-gray-600 hover:border-saffron-600 hover:text-saffron-700">FAQs</a>@endif
+                <a href="#gallery" data-yatra-section-link class="shrink-0 border-b-2 border-transparent px-3 py-4 text-gray-600 hover:border-saffron-600 hover:text-saffron-700">Gallery</a>
             </div>
         </nav>
 
         <section id="overview" class="scroll-mt-36 space-y-8 py-10">
             <div>
                 <h2 class="font-display text-3xl text-maroon-800 mb-5">Overview</h2>
-                @if ($yatra->description)<div class="prose max-w-none">{!! $yatra->description !!}</div>@endif
+                @if ($yatra->description)<div class="prose max-w-none">{!! \App\Support\RichText::sanitize($yatra->description) !!}</div>@endif
             </div>
             @if ($yatra->highlight_list)
                 <div>
@@ -85,7 +157,7 @@
                             </button>
                         </h3>
                         <div id="itinerary-day-{{ $dayNumber }}" x-show="openDay === {{ $dayNumber }}" x-cloak style="display:none" class="border-t border-orange-100 bg-orange-50/50 px-5 py-6 sm:px-8">
-                            @if (!empty($day['content']))<p class="whitespace-pre-line text-sm leading-7 text-gray-600 sm:text-base">{{ $day['content'] }}</p>@else<p class="text-sm text-gray-500">Details for this day will be shared on enquiry.</p>@endif
+                            @if (!empty($day['content']))<div class="prose prose-sm max-w-none whitespace-pre-line text-gray-600 sm:prose-base">{!! \App\Support\RichText::sanitize($day['content']) !!}</div>@else<p class="text-sm text-gray-500">Details for this day will be shared on enquiry.</p>@endif
                         </div>
                     </article>
                 @empty
@@ -107,6 +179,27 @@
                 </div>
             </div>
         </section>
+
+        @if ($yatra->faq_list)
+            <section id="yatra-faqs" class="scroll-mt-36 border-t border-gray-200 py-10" aria-labelledby="yatra-faq-heading" x-data="{ openFaq: 1 }">
+                <h2 id="yatra-faq-heading" class="font-display text-3xl text-maroon-800">Frequently Asked Questions</h2>
+                <div class="mt-4 divide-y divide-gray-200 border-y border-gray-200">
+                    @foreach ($yatra->faq_list as $faq)
+                        <article class="py-1">
+                            <h3>
+                                <button type="button" @click="openFaq = openFaq === {{ $loop->iteration }} ? 0 : {{ $loop->iteration }}"
+                                        :aria-expanded="openFaq === {{ $loop->iteration }}" aria-controls="yatra-faq-{{ $loop->iteration }}"
+                                        class="flex min-h-14 w-full items-center justify-between gap-4 py-3 text-left font-semibold text-gray-800">
+                                    <span>{{ $faq['question'] }}</span>
+                                    <svg class="h-5 w-5 shrink-0 text-saffron-600 transition-transform" :class="openFaq === {{ $loop->iteration }} ? 'rotate-180' : ''" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 7 6 6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                </button>
+                            </h3>
+                            <div id="yatra-faq-{{ $loop->iteration }}" x-show="openFaq === {{ $loop->iteration }}" x-cloak style="display:none" class="pb-4 pr-8 text-sm leading-relaxed text-gray-600">{{ $faq['answer'] }}</div>
+                        </article>
+                    @endforeach
+                </div>
+            </section>
+        @endif
 
         <section id="gallery" class="scroll-mt-36 border-t border-gray-200 py-10">
             <h2 class="font-display text-3xl text-maroon-800 mb-6">Yatra Gallery</h2>
@@ -147,7 +240,27 @@
 @if ($related->count())
 <section class="bg-gray-50 py-12"><div class="max-w-7xl mx-auto px-4">
     <h2 class="font-display text-2xl text-maroon-800 mb-6">You may also like</h2>
-    <div class="grid sm:grid-cols-3 gap-6">@foreach ($related as $yatra) @include('partials.yatra-card', ['yatra' => $yatra]) @endforeach</div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">@foreach ($related as $yatra) @include('partials.yatra-card', ['yatra' => $yatra]) @endforeach</div>
 </div></section>
+@endif
+
+@if ($popular->count())
+<section class="py-12">
+    <div class="max-w-7xl mx-auto px-4">
+        <h2 class="font-display text-2xl text-maroon-800 mb-6">Popular Yatras</h2>
+        <div class="swiper popularYatraSwiper pb-12">
+            <div class="swiper-wrapper">
+                @foreach ($popular as $yatra)
+                    <div class="swiper-slide h-auto">
+                        @include('partials.yatra-card', ['yatra' => $yatra])
+                    </div>
+                @endforeach
+            </div>
+            <div class="swiper-pagination"></div>
+            <div class="swiper-button-prev" aria-label="Previous popular yatras"></div>
+            <div class="swiper-button-next" aria-label="Next popular yatras"></div>
+        </div>
+    </div>
+</section>
 @endif
 @endsection

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\{Category, MenuItem};
+use App\Support\RichText;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
@@ -236,6 +237,9 @@ class ResourceController extends Controller
                 $rules['itinerary_days.*.content'] = 'nullable|string|max:10000';
                 continue;
             }
+            if ($f['type'] === 'richtext') {
+                $rule = 'nullable|string|max:50000';
+            }
             if ($f['type'] === 'image') {
                 $rule = (($f['required_on_create'] ?? false) && ! $item ? 'required' : 'nullable').'|image|max:5120';
             }
@@ -350,7 +354,7 @@ class ResourceController extends Controller
                     $days = collect($request->input('itinerary_days', []))
                         ->map(fn ($day) => [
                             'title' => trim((string) ($day['title'] ?? '')),
-                            'content' => trim((string) ($day['content'] ?? '')),
+                            'content' => RichText::sanitize(trim((string) ($day['content'] ?? ''))),
                         ])
                         ->filter(fn ($day) => $day['title'] !== '' || $day['content'] !== '')
                         ->values()
@@ -370,6 +374,9 @@ class ResourceController extends Controller
                     break;
                 default:
                     $val = $validated[$name] ?? ($f['default'] ?? null);
+                    if ($f['type'] === 'richtext' && $val !== null) {
+                        $val = RichText::sanitize($val);
+                    }
                     $data[$name] = ($val === '' || $val === null) ? (($f['type'] === 'number' && $name === 'sort_order') ? 0 : null) : $val;
             }
         }

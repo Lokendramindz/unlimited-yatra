@@ -2,11 +2,12 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
-use App\Models\Fleet;
-use App\Models\Review;
 use App\Models\Category;
+use App\Models\Fleet;
+use App\Models\Guide;
 use App\Models\MenuItem;
+use App\Models\Review;
+use App\Models\User;
 use App\Models\Yatra;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -32,11 +33,16 @@ class ExampleTest extends TestCase
             ->get(route('admin.resource.create', 'yatras'))
             ->assertOk()
             ->assertSee('data-add-day', false)
-            ->assertSee('itinerary_days[0][title]', false);
+            ->assertSee('itinerary_days[0][title]', false)
+            ->assertSee('data-rich-text-editor', false)
+            ->assertSee('data-faq-editor', false);
 
         $days = [
-            ['title' => 'Day 1 - Arrival', 'content' => 'Arrive and visit the temple.'],
-            ['title' => 'Day 2 - Darshan', 'content' => 'Attend morning darshan and depart.'],
+            ['title' => 'Day 1 - Arrival', 'content' => 'Arrive and <strong>visit</strong> the temple.'],
+            ['title' => 'Day 2 - Darshan', 'content' => 'Attend <strong>morning darshan</strong> and depart.'],
+        ];
+        $faqs = [
+            ['question' => 'Can the trip be customized?', 'answer' => 'Yes, the itinerary can be tailored to your group.'],
         ];
 
         $this->post(route('admin.resource.store', 'yatras'), [
@@ -45,24 +51,33 @@ class ExampleTest extends TestCase
             'duration_days' => 2,
             'duration_nights' => 1,
             'is_active' => '1',
+            'description' => '<p>Overview with <strong onclick="alert(2)">important details</strong>.</p><script>alert(1)</script>',
             'itinerary_days' => $days,
+            'faqs' => $faqs,
         ])->assertRedirect(route('admin.resource.index', 'yatras'));
 
         $this->assertDatabaseHas('yatras', [
             'slug' => 'test-pilgrimage-itinerary',
+            'description' => '<p>Overview with <strong>important details</strong>.</p>',
             'itinerary' => json_encode($days, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            'faqs' => json_encode($faqs, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
         ]);
 
         $this->get(route('yatras.show', 'test-pilgrimage-itinerary'))
             ->assertOk()
             ->assertSee('href="#overview"', false)
             ->assertSee('<section id="itinerary"', false)
+            ->assertSee('<strong>important details</strong>', false)
+            ->assertSee('<strong>morning darshan</strong>', false)
+            ->assertSee('Can the trip be customized?')
+            ->assertDontSee('<script>alert(1)</script>', false)
+            ->assertDontSee('onclick=', false)
             ->assertDontSee('x-show="tab', false)
             ->assertSee('Share your experience')
             ->assertSee('Day 1 - Arrival')
-            ->assertSee('Arrive and visit the temple.')
+            ->assertSee('Arrive and <strong>visit</strong> the temple.', false)
             ->assertSee('Day 2 - Darshan')
-            ->assertSee('Attend morning darshan and depart.');
+            ->assertSee('Attend <strong>morning darshan</strong> and depart.', false);
 
         $yatraId = \App\Models\Yatra::where('slug', 'test-pilgrimage-itinerary')->value('id');
         $this->from(route('yatras.show', 'test-pilgrimage-itinerary'))
@@ -77,6 +92,101 @@ class ExampleTest extends TestCase
             ->assertOk()
             ->assertSee('aria-label="List view"', false)
             ->assertSee('flex flex-col gap-4', false);
+    }
+
+    public function test_yatra_related_section_can_show_six_packages(): void
+    {
+        $category = Category::create([
+            'name' => 'Six package category',
+            'slug' => 'six-package-category',
+            'type' => 'domestic',
+        ]);
+        Yatra::create([
+            'category_id' => $category->id,
+            'title' => 'Current package',
+            'slug' => 'current-package',
+            'destination' => 'Varanasi',
+            'is_active' => true,
+        ]);
+        for ($index = 1; $index <= 6; $index++) {
+            Yatra::create([
+                'category_id' => $category->id,
+                'title' => 'Related package '.$index,
+                'slug' => 'related-package-'.$index,
+                'destination' => 'Varanasi',
+                'is_active' => true,
+            ]);
+        }
+
+        $response = $this->get(route('yatras.show', 'current-package'))->assertOk();
+        $response->assertSee('lg:grid-cols-4', false);
+        for ($index = 1; $index <= 6; $index++) {
+            $response->assertSee('Related package '.$index);
+        }
+    }
+
+    public function test_yatra_detail_shows_featured_yatras_in_a_popular_slider(): void
+    {
+        $currentCategory = Category::create([
+            'name' => 'Current category',
+            'slug' => 'current-category',
+            'type' => 'domestic',
+        ]);
+        $popularCategory = Category::create([
+            'name' => 'Popular category',
+            'slug' => 'popular-category',
+            'type' => 'domestic',
+        ]);
+        Yatra::create([
+            'category_id' => $currentCategory->id,
+            'title' => 'Current package',
+            'slug' => 'current-package',
+            'destination' => 'Varanasi',
+            'is_active' => true,
+        ]);
+        Yatra::create([
+            'category_id' => $popularCategory->id,
+            'title' => 'Featured popular package',
+            'slug' => 'featured-popular-package',
+            'destination' => 'Kedarnath',
+            'is_active' => true,
+            'is_featured' => true,
+        ]);
+
+        $this->get(route('yatras.show', 'current-package'))
+            ->assertOk()
+            ->assertSee('Popular Yatras')
+            ->assertSee('popularYatraSwiper', false)
+            ->assertSee('Featured popular package');
+    }
+
+    public function test_guide_profiles_can_link_to_facebook_and_instagram(): void
+    {
+        Guide::create([
+            'name' => 'Guide with social profiles',
+            'designation' => 'Yatra leader',
+            'bio' => 'Experienced guide.',
+            'facebook_url' => 'https://facebook.com/example-guide',
+            'instagram_url' => 'https://instagram.com/example-guide',
+            'is_active' => true,
+        ]);
+
+        $this->get(route('guides'))
+            ->assertOk()
+            ->assertSee('href="https://facebook.com/example-guide"', false)
+            ->assertSee('href="https://instagram.com/example-guide"', false);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('guideSwiper', false)
+            ->assertSee('href="https://facebook.com/example-guide"', false)
+            ->assertSee('href="https://instagram.com/example-guide"', false);
+
+        $this->actingAs(User::factory()->create(['is_admin' => true]))
+            ->get(route('admin.resource.create', 'guides'))
+            ->assertOk()
+            ->assertSee('name="facebook_url"', false)
+            ->assertSee('name="instagram_url"', false);
     }
 
     public function test_admin_can_filter_yatras_by_search_status_type_category_and_featured(): void

@@ -154,16 +154,24 @@
     <div class="max-w-7xl mx-auto px-4">
         <p class="text-center text-saffron-600 font-semibold uppercase tracking-wider text-sm">Our team</p>
         <h2 class="font-display text-3xl md:text-4xl text-maroon-800 text-center mt-2">Tour Guides & Yatra Leaders</h2>
-        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-10">
-            @foreach ($guides as $g)
-                <div class="bg-white rounded-2xl overflow-hidden shadow text-center">
-                    <img src="{{ $g->image_url }}" alt="{{ $g->name }}" loading="lazy" class="w-full aspect-[4/5] object-cover">
-                    <div class="p-4">
-                        <h3 class="font-semibold text-lg">{{ $g->name }}</h3>
-                        <p class="text-saffron-600 text-sm">{{ $g->designation }}</p>
+        <div class="swiper guideSwiper mt-10 pb-12">
+            <div class="swiper-wrapper">
+                @foreach ($guides as $g)
+                    <div class="swiper-slide h-auto">
+                        <article class="h-full overflow-hidden rounded-2xl bg-white text-center shadow">
+                            <img src="{{ $g->image_url }}" alt="{{ $g->name }}" loading="lazy" class="aspect-[4/5] w-full object-cover">
+                            <div class="p-4">
+                                <h3 class="font-semibold text-lg">{{ $g->name }}</h3>
+                                <p class="text-saffron-600 text-sm">{{ $g->designation }}</p>
+                                @include('partials.guide-social-links', ['facebookUrl' => $g->facebook_url, 'instagramUrl' => $g->instagram_url, 'guideName' => $g->name])
+                            </div>
+                        </article>
                     </div>
-                </div>
-            @endforeach
+                @endforeach
+            </div>
+            <div class="swiper-pagination"></div>
+            <div class="swiper-button-prev guide-prev" aria-label="Previous guide"></div>
+            <div class="swiper-button-next guide-next" aria-label="Next guide"></div>
         </div>
     </div>
 </section>
@@ -331,6 +339,9 @@
     new Swiper('.specialSwiper', { slidesPerView: 1.2, spaceBetween: 16, autoplay: { delay: 3500, pauseOnMouseEnter: true }, pagination: { el: '.specialSwiper .swiper-pagination', clickable: true }, navigation: { nextEl: '.specialSwiper .swiper-button-next', prevEl: '.specialSwiper .swiper-button-prev' }, breakpoints: { 640: { slidesPerView: 2 }, 1024: { slidesPerView: 3 }, 1280: { slidesPerView: 4 } } });
     if (document.querySelector('.testimonialSwiper')) {
         new Swiper('.testimonialSwiper', { slidesPerView: 1.15, spaceBetween: 16, loop: true, autoplay: { delay: 5000, disableOnInteraction: false, pauseOnMouseEnter: true }, pagination: { el: '.testimonialSwiper .testimonial-pagination', clickable: true }, navigation: { nextEl: '.testimonial-next', prevEl: '.testimonial-prev' }, a11y: { nextSlideMessage: 'Next testimonial', prevSlideMessage: 'Previous testimonial' }, breakpoints: { 640: { slidesPerView: 2 }, 1024: { slidesPerView: 3 } } });
+    }
+    if (document.querySelector('.guideSwiper')) {
+        new Swiper('.guideSwiper', { slidesPerView: 1.2, spaceBetween: 16, pagination: { el: '.guideSwiper .swiper-pagination', clickable: true }, navigation: { nextEl: '.guide-next', prevEl: '.guide-prev' }, breakpoints: { 640: { slidesPerView: 2 }, 1024: { slidesPerView: 3 }, 1280: { slidesPerView: 4 } } });
     }
 </script>
 @endpush

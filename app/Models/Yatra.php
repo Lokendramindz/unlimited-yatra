@@ -66,6 +66,13 @@ class Yatra extends Model
         return array_map(fn ($day) => trim(($day['title'] ?? '').': '.($day['content'] ?? '')), $this->itinerary_days);
     }
 
+    public function getFaqListAttribute(): array
+    {
+        $items = json_decode((string) $this->faqs, true);
+
+        return is_array($items) ? array_values(array_filter($items, fn ($item) => ! empty($item['question']) && ! empty($item['answer']))) : [];
+    }
+
 
     public function getGalleryUrlsAttribute(): array
     {
