@@ -1,6 +1,6 @@
 @extends('admin.layout')
 @section('title', 'Website Settings')
-@section('heading', 'Header & Footer')
+@section('heading', 'Website Settings')
 @section('content')
 <form method="POST" action="{{ route('admin.website-settings.update') }}" enctype="multipart/form-data" class="max-w-3xl space-y-5">
     @csrf
@@ -44,6 +44,43 @@
         <label for="favicon" class="mb-1 block text-sm font-medium">{{ $field['label'] }}</label>
         <input id="favicon" type="file" name="favicon" accept=".ico,.png,.jpg,.jpeg,.webp" class="block w-full text-sm">
         @if (! empty($values['favicon']))<img src="{{ \Illuminate\Support\Facades\Storage::url($values['favicon']) }}" alt="Current favicon" class="mt-3 h-8 w-8 object-contain">@endif
+    </section>
+
+    <section class="rounded-lg bg-white p-6 shadow">
+        <h2 class="mb-2 text-base font-semibold">Entry / exit popup</h2>
+        <p class="mb-4 text-sm text-slate-600">The popup collects an email address through the newsletter form. It appears at most once per browser tab session.</p>
+        @foreach ($fields as $key => $field)
+            @continue(! str_starts_with($key, 'popup_'))
+            <div class="mb-4 last:mb-0">
+                @if ($field['type'] === 'boolean')
+                    <input type="hidden" name="{{ $key }}" value="0">
+                    <label class="flex items-center gap-2 text-sm font-medium">
+                        <input type="checkbox" name="{{ $key }}" value="1" @checked(old($key, $values[$key] ?? '1') === '1') class="h-4 w-4 accent-orange-600">
+                        {{ $field['label'] }}
+                    </label>
+                @else
+                    <label for="{{ $key }}" class="mb-1 block text-sm font-medium">{{ $field['label'] }}</label>
+                    @if ($field['type'] === 'select')
+                        <select id="{{ $key }}" name="{{ $key }}" class="w-full rounded border px-3 py-2">
+                            @foreach ($field['options'] as $value => $label)
+                                <option value="{{ $value }}" @selected(old($key, $values[$key] ?? 'both') === $value)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    @elseif ($field['type'] === 'image')
+                        <input id="{{ $key }}" type="file" name="{{ $key }}" accept="image/*" class="block w-full text-sm">
+                        @if (! empty($values[$key]))
+                            <img src="{{ str_starts_with($values[$key], 'http') ? $values[$key] : \Illuminate\Support\Facades\Storage::url($values[$key]) }}" alt="Current popup image" class="mt-3 h-32 w-48 rounded-lg object-cover">
+                        @endif
+                    @elseif ($field['type'] === 'textarea')
+                        <textarea id="{{ $key }}" name="{{ $key }}" rows="3" class="w-full rounded border px-3 py-2">{{ old($key, $values[$key] ?? 'Get yatra updates, offers and travel inspiration in your inbox.') }}</textarea>
+                    @else
+                        @php($defaultValue = $key === 'popup_delay_seconds' ? '5' : ($key === 'popup_title' ? 'Stay connected with Unlimited Yatra' : 'Get updates'))
+                        <input id="{{ $key }}" type="{{ $field['type'] }}" name="{{ $key }}" value="{{ old($key, $values[$key] ?? $defaultValue) }}" @if ($field['type'] === 'number') min="1" max="60" @endif class="w-full rounded border px-3 py-2">
+                    @endif
+                @endif
+                @error($key)<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+            </div>
+        @endforeach
     </section>
 
     <button class="rounded bg-orange-600 px-6 py-2 font-medium text-white hover:bg-orange-700">Save website settings</button>

@@ -31,7 +31,7 @@
             </button>
             <div x-show="websiteSettingsOpen" x-cloak class="ml-4 space-y-1 border-l border-slate-700 pl-2">
                 <a href="{{ route('admin.settings') }}" class="block px-3 py-2 rounded hover:bg-slate-800 {{ request()->routeIs('admin.settings') ? 'bg-orange-600 text-white' : '' }}">General</a>
-                <a href="{{ route('admin.website-settings') }}" class="block px-3 py-2 rounded hover:bg-slate-800 {{ request()->routeIs('admin.website-settings*') ? 'bg-orange-600 text-white' : '' }}">Header &amp; Footer</a>
+                <a href="{{ route('admin.website-settings') }}" class="block px-3 py-2 rounded hover:bg-slate-800 {{ request()->routeIs('admin.website-settings*') ? 'bg-orange-600 text-white' : '' }}">Website Settings</a>
             </div>
             <a href="{{ route('home') }}" target="_blank" class="block px-3 py-2 rounded hover:bg-slate-800">🌐 View website</a>
         </nav>

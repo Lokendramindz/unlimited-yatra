@@ -19,7 +19,7 @@
             'telephone' => $site['phone'] ?? null,
             'email' => $site['email'] ?? null,
             'address' => $site['address'] ?? null,
-            'sameAs' => collect(['facebook', 'instagram', 'youtube', 'twitter', 'linkedin'])
+            'sameAs' => collect(['facebook', 'instagram', 'youtube', 'twitter', 'linkedin', 'pinterest'])
                 ->map(fn ($key) => $site[$key] ?? null)
                 ->filter(fn ($url) => is_string($url) && filter_var($url, FILTER_VALIDATE_URL))
                 ->values()->all(),
@@ -119,7 +119,7 @@
         </div>
         <div class="flex shrink-0 items-center gap-3 bg-[#f05264] px-4 sm:px-6">
             <span class="hidden md:inline">Follow us on</span>
-            @foreach (['facebook' => 'f', 'instagram' => '◎', 'twitter' => 'X', 'youtube' => '▶'] as $key => $mark)
+            @foreach (['facebook' => 'f', 'instagram' => '◎', 'twitter' => 'X', 'youtube' => '▶', 'pinterest' => 'P'] as $key => $mark)
                 @if (!empty($site[$key]))
                     <a href="{{ $site[$key] }}" target="_blank" rel="noopener" aria-label="{{ ucfirst($key) }}" title="{{ ucfirst($key) }}" class="flex h-6 min-w-5 items-center justify-center font-semibold hover:text-white/75">{{ $mark }}</a>
                 @endif
@@ -217,7 +217,7 @@
             </h4>
             <p class="max-w-xs leading-relaxed text-slate-300">{{ $site['footer_description'] ?? ($site['tagline'] ?? '') }}</p>
             <div class="mt-5 flex flex-wrap gap-2">
-                @foreach (['facebook' => 'Facebook', 'instagram' => 'Instagram', 'youtube' => 'YouTube', 'twitter' => 'X', 'linkedin' => 'LinkedIn', 'whatsapp' => 'WhatsApp'] as $k => $label)
+                @foreach (['facebook' => 'Facebook', 'instagram' => 'Instagram', 'youtube' => 'YouTube', 'twitter' => 'X', 'linkedin' => 'LinkedIn', 'pinterest' => 'Pinterest', 'whatsapp' => 'WhatsApp'] as $k => $label)
                     @if (!empty($site[$k]))
                         <a href="{{ $k === 'whatsapp' ? 'https://wa.me/' . preg_replace('/\D+/', '', $site[$k]) : $site[$k] }}" target="_blank" rel="noopener" aria-label="{{ $label }}" title="{{ $label }}" class="inline-flex h-10 w-10 items-center justify-center rounded border border-white/15 text-slate-200 transition hover:border-[#f05264] hover:bg-white/10 hover:text-white">
                             @if ($k === 'facebook')
@@ -228,6 +228,8 @@
                                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.6 5.5 22H2.4l7.3-8.4L1.9 2h6.5l4.5 6.9L18.9 2Zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20Z"/></svg>
                             @elseif ($k === 'linkedin')
                                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96c0 .84.69 1.52 1.55 1.52h16.9c.86 0 1.55-.68 1.55-1.52V3.52c0-.84-.69-1.52-1.55-1.52ZM8.1 18.7H5.15V9.2H8.1v9.5ZM6.63 7.9a1.71 1.71 0 1 1 0-3.42 1.71 1.71 0 0 1 0 3.42Zm12.07 10.8h-2.94v-4.62c0-1.1-.02-2.52-1.54-2.52-1.54 0-1.78 1.2-1.78 2.44v4.7H9.5V9.2h2.82v1.3h.04c.39-.75 1.35-1.54 2.78-1.54 2.98 0 3.56 1.96 3.56 4.5v5.24Z"/></svg>
+                            @elseif ($k === 'pinterest')
+                                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.65 19.31c-.02-.78 0-1.72.19-2.57l1.37-5.8s-.34-.68-.34-1.68c0-1.57.91-2.75 2.04-2.75.96 0 1.42.72 1.42 1.58 0 .97-.62 2.41-.94 3.75-.27 1.12.56 2.03 1.66 2.03 1.99 0 3.33-2.56 3.33-5.59 0-2.3-1.55-4.03-4.36-4.03-3.18 0-5.15 2.37-5.15 5.02 0 .91.27 1.55.69 2.05.2.23.23.33.16.6l-.22.9c-.07.28-.29.38-.54.28-1.51-.62-2.21-2.28-2.21-4.15 0-3.08 2.59-6.78 7.73-6.78 4.13 0 6.84 2.99 6.84 6.2 0 4.25-2.36 7.42-5.83 7.42-1.17 0-2.27-.63-2.65-1.34l-.75 3c-.23.87-.68 1.75-1.09 2.43A10 10 0 1 0 12 2Z"/></svg>
                             @elseif ($k === 'whatsapp')
                                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.4L3 20l.9-4.7a8.5 8.5 0 1 1 16.6-3.6Z"/><path d="M8.5 8.5c.3-.7.6-.7.9-.7h.5c.2 0 .4.1.5.4l.7 1.7c.1.2.1.4-.1.6l-.5.6c-.2.2-.2.4-.1.6.6 1 1.4 1.8 2.5 2.3.2.1.4.1.6-.1l.7-.8c.2-.2.4-.3.7-.2l1.6.8c.3.1.4.3.4.5 0 .5-.3 1.2-.8 1.5-.5.4-1.2.6-2 .4-1.1-.2-2.5-.8-3.9-2.1-1.1-1-2-2.3-2.3-3.3-.3-.9-.1-1.7.3-2.2Z"/></svg>
                             @else
@@ -274,6 +276,33 @@
     <a href="{{ route('contact') }}" class="site-btn site-btn-primary site-fab shadow-sm" title="Send an enquiry"><span aria-hidden="true">✉</span><span class="site-fab-label">Enquire</span></a>
 </div>
 
+@if (($site['popup_enabled'] ?? '1') === '1' && ! session('popup_subscribed'))
+    @php
+        $popupImage = $site['popup_image'] ?? null;
+        $popupImageUrl = $popupImage
+            ? (str_starts_with($popupImage, 'http') ? $popupImage : \Illuminate\Support\Facades\Storage::url($popupImage))
+            : asset('images/pilgrimage-popup.svg');
+    @endphp
+    <dialog id="site-intent-popup" aria-labelledby="site-intent-popup-title" class="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-3xl overflow-hidden rounded-2xl bg-white p-0 text-gray-800 shadow-2xl backdrop:bg-slate-950/60">
+        <div class="grid sm:grid-cols-[.8fr_1.2fr]">
+            <img src="{{ $popupImageUrl }}" alt="Pilgrimage landscape" class="h-48 w-full object-cover sm:h-full">
+            <div class="relative p-6 sm:p-8">
+                <button type="button" data-popup-close aria-label="Close popup" class="absolute right-4 top-4 rounded-full p-2 text-2xl leading-none text-gray-500 hover:bg-gray-100 hover:text-gray-900">&times;</button>
+                <p class="mb-2 text-sm font-semibold uppercase tracking-wide text-saffron-700">Unlimited Yatra</p>
+                <h2 id="site-intent-popup-title" class="pr-8 font-display text-2xl text-maroon-800">{{ $site['popup_title'] ?? 'Stay connected with Unlimited Yatra' }}</h2>
+                <p class="mt-3 whitespace-pre-line text-sm leading-relaxed text-gray-600">{{ $site['popup_message'] ?? 'Get yatra updates, offers and travel inspiration in your inbox.' }}</p>
+                <form id="site-intent-popup-form" action="{{ route('subscribe') }}" method="POST" class="mt-5 flex flex-col gap-3">
+                    @csrf
+                    <label for="site-intent-popup-email" class="sr-only">Your email address</label>
+                    <input id="site-intent-popup-email" type="email" name="email" required autocomplete="email" placeholder="Your email address" class="min-w-0 flex-1 rounded-lg border border-gray-300 px-4 py-3 focus:border-saffron-600 focus:outline-none focus:ring-2 focus:ring-saffron-200">
+                    <button type="submit" class="site-btn site-btn-primary">{{ $site['popup_button_text'] ?? 'Get updates' }}</button>
+                </form>
+                @error('email')<p class="mt-2 text-sm text-red-600">{{ $message }}</p>@enderror
+            </div>
+        </div>
+    </dialog>
+@endif
+
 <script src="https://cdn.jsdelivr.net/npm/swiper@11.1.14/swiper-bundle.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
 @stack('scripts')
@@ -306,5 +335,42 @@
         sections.forEach((section) => observer.observe(section));
     })();
 </script>
+@if (($site['popup_enabled'] ?? '1') === '1' && ! session('popup_subscribed'))
+<script>
+    (() => {
+        const popup = document.getElementById('site-intent-popup');
+        if (!popup || !('showModal' in popup)) return;
+
+        const storageKey = 'unlimited-yatra-intent-popup-shown';
+        const trigger = @json($site['popup_trigger'] ?? 'both');
+        const delay = Number(@json($site['popup_delay_seconds'] ?? '5'));
+        const hasBeenShown = () => sessionStorage.getItem(storageKey) === '1';
+
+        const openPopup = () => {
+            if (hasBeenShown()) return;
+            sessionStorage.setItem(storageKey, '1');
+            popup.showModal();
+        };
+
+        popup.querySelector('[data-popup-close]').addEventListener('click', () => popup.close());
+        popup.addEventListener('click', (event) => {
+            if (event.target === popup) popup.close();
+        });
+        popup.querySelector('#site-intent-popup-form').addEventListener('submit', () => {
+            sessionStorage.removeItem(storageKey);
+        });
+
+        if (trigger !== 'exit') window.setTimeout(openPopup, Math.max(1, delay) * 1000);
+        if (trigger !== 'entry') {
+            document.addEventListener('mouseout', (event) => {
+                if (event.clientY <= 0 && event.relatedTarget === null) openPopup();
+            });
+        }
+    })();
+</script>
+@endif
+@if (session('popup_subscribed'))
+<script>sessionStorage.setItem('unlimited-yatra-intent-popup-shown', '1');</script>
+@endif
 </body>
 </html>

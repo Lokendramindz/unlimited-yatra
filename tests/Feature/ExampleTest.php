@@ -7,14 +7,24 @@ use App\Models\Fleet;
 use App\Models\Guide;
 use App\Models\MenuItem;
 use App\Models\Review;
+use App\Models\Setting;
 use App\Models\User;
 use App\Models\Yatra;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Setting::create(['key' => 'email', 'value' => 'admin@example.com']);
+        Mail::fake();
+    }
 
     public function test_homepage_returns_seo_metadata(): void
     {
@@ -83,6 +93,7 @@ class ExampleTest extends TestCase
         $this->from(route('yatras.show', 'test-pilgrimage-itinerary'))
             ->post(route('reviews.yatras.store', 'test-pilgrimage-itinerary'), [
                 'reviewer_name' => 'Yatra Guest',
+                'email' => 'guest@example.com',
                 'rating' => 4,
                 'body' => 'The itinerary and group support were very helpful.',
             ])->assertRedirect(route('yatras.show', 'test-pilgrimage-itinerary'));

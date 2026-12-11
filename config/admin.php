@@ -256,7 +256,7 @@ return [
         'tagline' => 'Tagline',
         'phone' => 'Phone (shown on call button)',
         'whatsapp' => 'WhatsApp number (digits with country code, e.g. 919876543210)',
-        'email' => 'Email',
+        'email' => 'Site/admin email (contact and form notifications)',
         'address' => 'Address',
         'about_title' => 'Home: about heading',
         'map_embed' => 'Google Maps embed URL (src of the iframe) for Contact page',
@@ -266,6 +266,7 @@ return [
         'youtube' => 'YouTube URL',
         'twitter' => 'X (Twitter) URL',
         'linkedin' => 'LinkedIn URL',
+        'pinterest' => 'Pinterest URL',
     ],
 
     'website_settings' => [
@@ -276,5 +277,16 @@ return [
         'footer_description' => ['label' => 'Footer description', 'type' => 'textarea'],
         'footer_copyright' => ['label' => 'Footer copyright text', 'type' => 'text'],
         'favicon' => ['label' => 'Favicon icon (PNG, ICO, JPG, or WebP)', 'type' => 'favicon'],
+        'popup_enabled' => ['label' => 'Enable entry/exit email popup', 'type' => 'boolean'],
+        'popup_trigger' => [
+            'label' => 'Popup trigger',
+            'type' => 'select',
+            'options' => ['both' => 'Entry and exit intent', 'entry' => 'Entry only', 'exit' => 'Exit intent only'],
+        ],
+        'popup_delay_seconds' => ['label' => 'Entry popup delay (seconds)', 'type' => 'number'],
+        'popup_title' => ['label' => 'Popup heading', 'type' => 'text'],
+        'popup_message' => ['label' => 'Popup message', 'type' => 'textarea'],
+        'popup_button_text' => ['label' => 'Popup button text', 'type' => 'text'],
+        'popup_image' => ['label' => 'Popup image (optional; uses an illustration if empty)', 'type' => 'image'],
     ],
 ];
