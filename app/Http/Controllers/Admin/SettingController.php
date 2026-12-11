@@ -19,6 +19,8 @@ class SettingController extends Controller
 
     public function update(Request $request)
     {
+        $request->validate(['email' => 'required|email|max:255']);
+
         foreach (array_keys(config('admin.settings')) as $key) {
             Setting::updateOrCreate(['key' => $key], ['value' => $request->input($key)]);
         }
@@ -43,6 +45,9 @@ class SettingController extends Controller
             $rules[$key] = match ($field['type']) {
                 'image' => 'nullable|image|max:5120',
                 'favicon' => 'nullable|mimes:ico,png,jpg,jpeg,webp|max:1024',
+                'boolean' => 'nullable|boolean',
+                'number' => 'nullable|integer|between:1,60',
+                'select' => 'required|in:'.implode(',', array_keys($field['options'])),
                 default => 'nullable|string|max:2000',
             };
         }
@@ -63,7 +68,10 @@ class SettingController extends Controller
                 continue;
             }
 
-            Setting::updateOrCreate(['key' => $key], ['value' => $request->input($key)]);
+            $value = $field['type'] === 'boolean'
+                ? ($request->boolean($key) ? '1' : '0')
+                : $request->input($key);
+            Setting::updateOrCreate(['key' => $key], ['value' => $value]);
         }
 
         return back()->with('success', 'Website settings saved.');

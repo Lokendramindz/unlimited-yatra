@@ -11,7 +11,10 @@
             <input name="phone" value="{{ old('phone') }}" required placeholder="Phone / WhatsApp *" class="w-full min-w-0 border rounded-lg px-4 py-3 focus:ring-2 focus:ring-saffron-400 focus:outline-none">
             @error('phone')<p class="text-red-600 text-xs mt-1">{{ $message }}</p>@enderror
         </div>
-        <input type="email" name="email" value="{{ old('email') }}" placeholder="Email" class="w-full min-w-0 border rounded-lg px-4 py-3 focus:ring-2 focus:ring-saffron-400 focus:outline-none">
+        <div class="min-w-0">
+            <input type="email" name="email" value="{{ old('email') }}" required placeholder="Email *" autocomplete="email" class="w-full min-w-0 border rounded-lg px-4 py-3 focus:ring-2 focus:ring-saffron-400 focus:outline-none">
+            @error('email')<p class="text-red-600 text-xs mt-1">{{ $message }}</p>@enderror
+        </div>
         @if ($fixedYatra ?? false)
             <input type="hidden" name="yatra_id" value="{{ $yid }}" x-model="selectedYatraId">
         @else

@@ -48,8 +48,8 @@
                     @error('reviewer_name')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
                 </div>
                 <div>
-                    <label for="review-email" class="mb-1 block text-sm font-medium">Email (not shown publicly)</label>
-                    <input id="review-email" type="email" name="email" value="{{ old('email') }}" maxlength="150" autocomplete="email" class="w-full border border-slate-300 bg-white px-3 py-2.5 focus:border-[#173d4d] focus:outline-none">
+                    <label for="review-email" class="mb-1 block text-sm font-medium">Email (private, required for receipt) *</label>
+                    <input id="review-email" type="email" name="email" value="{{ old('email') }}" required maxlength="150" autocomplete="email" class="w-full border border-slate-300 bg-white px-3 py-2.5 focus:border-[#173d4d] focus:outline-none">
                     @error('email')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
                 </div>
                 <div>
