@@ -8,7 +8,12 @@
         @foreach ($guides as $g)
             <div class="bg-white rounded-2xl overflow-hidden shadow-md">
                 <img src="{{ $g->image_url }}" alt="{{ $g->name }}" loading="lazy" class="w-full aspect-[4/5] object-cover">
-                <div class="p-5 text-center"><h2 class="font-semibold text-lg">{{ $g->name }}</h2><p class="text-saffron-600 text-sm">{{ $g->designation }}</p><p class="text-sm text-gray-500 mt-2">{{ $g->bio }}</p></div>
+                <div class="p-5 text-center">
+                    <h2 class="font-semibold text-lg">{{ $g->name }}</h2>
+                    <p class="text-saffron-600 text-sm">{{ $g->designation }}</p>
+                    <p class="text-sm text-gray-500 mt-2">{{ $g->bio }}</p>
+                    @include('partials.guide-social-links', ['facebookUrl' => $g->facebook_url, 'instagramUrl' => $g->instagram_url, 'guideName' => $g->name])
+                </div>
             </div>
         @endforeach
     </div>

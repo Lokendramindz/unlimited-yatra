@@ -22,6 +22,9 @@
                     @case('textarea')
                         <textarea name="{{ $name }}" rows="{{ $f['rows'] ?? 4 }}" class="w-full border rounded-lg px-3 py-2">{{ $value }}</textarea>
                         @break
+                    @case('richtext')
+                        @include('admin.resource.partials.rich-text-editor', ['name' => $name, 'value' => $value, 'label' => $f['label']])
+                        @break
                     @case('itinerary')
                         @php
                             $days = old('itinerary_days', $editing ? $item->itinerary_days : []);
@@ -36,7 +39,7 @@
                                             <button type="button" data-remove-day class="text-sm text-red-600 hover:underline">Remove day</button>
                                         </div>
                                         <input name="itinerary_days[{{ $index }}][title]" value="{{ old('itinerary_days.'.$index.'.title', $day['title'] ?? '') }}" placeholder="Day 1 - Arrival in Varanasi" class="w-full border rounded-lg px-3 py-2">
-                                        <textarea name="itinerary_days[{{ $index }}][content]" rows="4" placeholder="Describe the day's visits, travel, meals, and activities" class="w-full border rounded-lg px-3 py-2">{{ old('itinerary_days.'.$index.'.content', $day['content'] ?? '') }}</textarea>
+                                        @include('admin.resource.partials.rich-text-editor', ['name' => 'itinerary_days['.$index.'][content]', 'value' => old('itinerary_days.'.$index.'.content', $day['content'] ?? ''), 'label' => 'Day '.($index + 1).' itinerary details'])
                                     </div>
                                 @endforeach
                             </div>
@@ -49,7 +52,7 @@
                                         <button type="button" data-remove-day class="text-sm text-red-600 hover:underline">Remove day</button>
                                     </div>
                                     <input name="itinerary_days[__INDEX__][title]" value="Day __DAY__" placeholder="Day __DAY__ - Arrival in Varanasi" class="w-full border rounded-lg px-3 py-2">
-                                    <textarea name="itinerary_days[__INDEX__][content]" rows="4" placeholder="Describe the day's visits, travel, meals, and activities" class="w-full border rounded-lg px-3 py-2"></textarea>
+                                    @include('admin.resource.partials.rich-text-editor', ['name' => 'itinerary_days[__INDEX__][content]', 'value' => '', 'label' => 'Day __DAY__ itinerary details'])
                                 </div>
                             </template>
                         </div>
@@ -64,23 +67,23 @@
                                 @foreach ($faqs as $index => $faq)
                                     <div data-faq-item class="space-y-3 rounded-lg border border-gray-200 p-4">
                                         <div class="flex items-center justify-between gap-3">
-                                            <span class="text-sm font-semibold text-gray-700">Vehicle question</span>
-                                            <button type="button" data-remove-faq class="text-sm text-red-600 hover:underline">Remove question</button>
+                                            <span class="text-sm font-semibold text-gray-700">FAQ</span>
+                                            <button type="button" data-remove-faq class="text-sm text-red-600 hover:underline">Remove FAQ</button>
                                         </div>
-                                        <input name="faqs[{{ $index }}][question]" value="{{ old('faqs.'.$index.'.question', $faq['question'] ?? '') }}" placeholder="Is a driver included?" class="w-full border rounded-lg px-3 py-2">
+                                        <input name="faqs[{{ $index }}][question]" value="{{ old('faqs.'.$index.'.question', $faq['question'] ?? '') }}" placeholder="Enter a question" class="w-full border rounded-lg px-3 py-2">
                                         <textarea name="faqs[{{ $index }}][answer]" rows="3" placeholder="Add a clear answer for customers." class="w-full border rounded-lg px-3 py-2">{{ old('faqs.'.$index.'.answer', $faq['answer'] ?? '') }}</textarea>
                                     </div>
                                 @endforeach
                             </div>
                             <button type="button" data-add-faq class="border border-orange-600 px-4 py-2 text-sm font-medium text-orange-700 hover:bg-orange-50">Add FAQ</button>
-                            <p class="text-xs text-gray-500">FAQs appear on this vehicle's public details page.</p>
+                            <p class="text-xs text-gray-500">These FAQs appear on this {{ \Illuminate\Support\Str::lower($cfg['singular']) }}'s public details page.</p>
                             <template data-faq-template>
                                 <div data-faq-item class="space-y-3 rounded-lg border border-gray-200 p-4">
                                     <div class="flex items-center justify-between gap-3">
-                                        <span class="text-sm font-semibold text-gray-700">Vehicle question</span>
-                                        <button type="button" data-remove-faq class="text-sm text-red-600 hover:underline">Remove question</button>
+                                        <span class="text-sm font-semibold text-gray-700">FAQ</span>
+                                        <button type="button" data-remove-faq class="text-sm text-red-600 hover:underline">Remove FAQ</button>
                                     </div>
-                                    <input name="faqs[__INDEX__][question]" placeholder="Is a driver included?" class="w-full border rounded-lg px-3 py-2">
+                                    <input name="faqs[__INDEX__][question]" placeholder="Enter a question" class="w-full border rounded-lg px-3 py-2">
                                     <textarea name="faqs[__INDEX__][answer]" rows="3" placeholder="Add a clear answer for customers." class="w-full border rounded-lg px-3 py-2"></textarea>
                                 </div>
                             </template>
@@ -133,6 +136,29 @@
     </div>
 </form>
 <script>
+    const syncRichTextEditor = (editor) => {
+        const content = editor.querySelector('[data-rich-text-content]');
+        const input = editor.querySelector('[data-rich-text-input]');
+        if (content && input) input.value = content.innerHTML;
+    };
+    document.addEventListener('mousedown', (event) => {
+        if (event.target.closest('[data-rich-text-command]')) event.preventDefault();
+    });
+    document.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-rich-text-command]');
+        if (!button) return;
+        const editor = button.closest('[data-rich-text-editor]');
+        editor.querySelector('[data-rich-text-content]').focus();
+        document.execCommand(button.dataset.richTextCommand, false);
+        syncRichTextEditor(editor);
+    });
+    document.addEventListener('input', (event) => {
+        const editor = event.target.closest('[data-rich-text-content]');
+        if (editor) syncRichTextEditor(editor.closest('[data-rich-text-editor]'));
+    });
+    document.querySelector('form')?.addEventListener('submit', () => {
+        document.querySelectorAll('[data-rich-text-editor]').forEach(syncRichTextEditor);
+    });
     document.querySelectorAll('[data-itinerary-editor]').forEach((editor) => {
         let nextIndex = Number(editor.dataset.nextIndex || 0);
         editor.addEventListener('click', (event) => {

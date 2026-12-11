@@ -68,13 +68,16 @@ class YatraController extends Controller
     {
         $yatra = Yatra::active()->with('category')->where('slug', $slug)->firstOrFail();
         $related = Yatra::active()->withApprovedReviewSummary()->where('id', '!=', $yatra->id)
-            ->where('category_id', $yatra->category_id)->limit(3)->get();
+            ->where('category_id', $yatra->category_id)->limit(6)->get();
+        $popular = Yatra::active()->withApprovedReviewSummary()->where('is_featured', true)
+            ->where('id', '!=', $yatra->id)->whereNotIn('id', $related->modelKeys())
+            ->orderBy('sort_order')->limit(8)->get();
         $yatraOptions = Yatra::active()->orderBy('title')->pluck('title', 'id');
         $reviewQuery = $yatra->reviews()->approved();
         $reviewCount = (clone $reviewQuery)->count();
         $reviewAverage = round((clone $reviewQuery)->avg('rating') ?? 0, 1);
         $reviews = $reviewQuery->orderByDesc('is_featured')->orderByDesc('rating')->latest()->limit(6)->get();
 
-        return view('yatras.show', compact('yatra', 'related', 'yatraOptions', 'reviews', 'reviewCount', 'reviewAverage'));
+        return view('yatras.show', compact('yatra', 'related', 'popular', 'yatraOptions', 'reviews', 'reviewCount', 'reviewAverage'));
     }
 }
