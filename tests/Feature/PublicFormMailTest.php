@@ -59,13 +59,34 @@ class PublicFormMailTest extends TestCase
     public function test_newsletter_subscription_sends_both_emails_and_marks_popup_success(): void
     {
         $this->from(route('home'))->post(route('subscribe'), [
+            'name' => 'Asha Sharma',
+            'phone' => '9876543210',
             'email' => 'subscriber@example.com',
         ])->assertRedirect(route('home'))
             ->assertSessionHas('popup_subscribed', true);
 
+        $this->assertDatabaseHas('subscribers', [
+            'email' => 'subscriber@example.com',
+            'name' => 'Asha Sharma',
+            'phone' => '+91 9876543210',
+        ]);
         Mail::assertSent(AdminFormSubmissionMail::class, fn ($mail) => $mail->formName === 'Newsletter subscription'
             && $mail->hasTo('admin@example.com'));
         Mail::assertSent(CustomerThankYouMail::class, fn ($mail) => $mail->hasTo('subscriber@example.com'));
+    }
+
+    public function test_footer_newsletter_signup_still_accepts_email_only(): void
+    {
+        $this->post(route('subscribe'), [
+            'email' => 'footer-subscriber@example.com',
+        ])->assertRedirect()
+            ->assertSessionHas('popup_subscribed', true);
+
+        $this->assertDatabaseHas('subscribers', [
+            'email' => 'footer-subscriber@example.com',
+            'name' => null,
+            'phone' => null,
+        ]);
     }
 
     public function test_yatra_and_transport_reviews_send_both_emails(): void
@@ -154,7 +175,13 @@ class PublicFormMailTest extends TestCase
     {
         $this->get(route('home'))
             ->assertOk()
-            ->assertSee('images/pilgrimage-popup.svg');
+            ->assertSee('images/pilgrimage-popup.svg')
+            ->assertSee('Personalized consultation')
+            ->assertSee('Get your dream trip planned by experts')
+            ->assertSee('name="name"', false)
+            ->assertSee('name="email"', false)
+            ->assertSee('name="phone"', false)
+            ->assertSee(route('page.show', 'privacy-policy'));
     }
 
     public function test_pinterest_url_can_be_saved_and_shown_on_the_site(): void

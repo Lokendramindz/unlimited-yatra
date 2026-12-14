@@ -51,9 +51,9 @@
         <div @class(['grid gap-5 sm:grid-cols-2 xl:grid-cols-4' => $viewMode === 'grid', 'flex flex-col gap-4' => $viewMode === 'list'])>
             @forelse ($fleets as $v)
                 <article class="group flex h-full {{ $viewMode === 'list' ? 'flex-col sm:flex-row' : 'flex-col' }} overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
-                    <a href="{{ route('fleet.show', $v->slug) }}" class="relative {{ $viewMode === 'list' ? 'aspect-[16/10] sm:aspect-auto sm:h-48 sm:w-64 sm:shrink-0' : '' }} block bg-slate-100 p-4">
+                    <a href="{{ route('fleet.show', $v->slug) }}" class="relative block aspect-[16/10] overflow-hidden bg-slate-100 {{ $viewMode === 'list' ? 'sm:aspect-auto sm:h-48 sm:w-64 sm:shrink-0' : '' }}">
                         @if ($v->is_popular)<span class="absolute left-4 top-4 z-10 rounded-full bg-[#172944] px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-amber-300">Popular</span>@endif
-                        <img src="{{ $v->image_url }}" alt="{{ $v->name }}" loading="lazy" class="aspect-[16/10] w-full object-contain mix-blend-multiply">
+                        <img src="{{ $v->image_url }}" alt="{{ $v->name }}" loading="lazy" class="block h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105">
                     </a>
                     <div class="flex flex-1 flex-col p-4">
                         <h2 class="font-semibold text-lg text-gray-800 group-hover:text-saffron-700"><a href="{{ route('fleet.show', $v->slug) }}">{{ $v->name }}</a></h2>

@@ -43,6 +43,16 @@
 <section class="max-w-7xl mx-auto grid gap-10 px-4 py-12 lg:grid-cols-5">
     <div class="space-y-8 lg:col-span-3">
         <img src="{{ $fleet->image_url }}" alt="{{ $fleet->name }}" class="aspect-[16/10] w-full rounded-lg bg-slate-100 object-contain">
+        @if ($fleet->gallery_urls)
+            <section aria-labelledby="vehicle-gallery-heading">
+                <h2 id="vehicle-gallery-heading" class="font-display text-2xl text-maroon-800">More photos of this vehicle</h2>
+                <div class="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3">
+                    @foreach ($fleet->gallery_urls as $photo)
+                        <img src="{{ $photo }}" alt="{{ $fleet->name }} additional photo {{ $loop->iteration }}" loading="lazy" class="aspect-[4/3] w-full rounded-lg bg-slate-100 object-cover">
+                    @endforeach
+                </div>
+            </section>
+        @endif
         @php
             $specifications = collect([
                 'Vehicle class' => $fleet->vehicle_class,

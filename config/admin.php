@@ -172,6 +172,7 @@ return [
                 ['name' => 'included_km_per_day', 'label' => 'Included kilometres per day', 'type' => 'number', 'rules' => 'nullable|integer|min:0|max:2000'],
                 ['name' => 'extra_km_rate', 'label' => 'Extra rate per kilometre (₹)', 'type' => 'number', 'rules' => 'nullable|numeric|min:0'],
                 ['name' => 'image', 'label' => 'Image', 'type' => 'image'],
+                ['name' => 'gallery', 'label' => 'Additional vehicle photos (up to 5)', 'type' => 'images', 'max_images' => 5],
                 ['name' => 'description', 'label' => 'Description', 'type' => 'textarea', 'rows' => 3],
                 ['name' => 'features', 'label' => 'Vehicle features (one per line)', 'type' => 'textarea', 'rows' => 5],
                 ['name' => 'details', 'label' => 'Full vehicle details', 'type' => 'textarea', 'rows' => 8],
@@ -245,7 +246,7 @@ return [
         'subscribers' => [
             'model' => 'Subscriber', 'label' => 'Newsletter Subscribers', 'singular' => 'Subscriber', 'icon' => '✉️',
             'order' => ['id', 'desc'], 'can_create' => false, 'can_edit' => false,
-            'columns' => [['email', 'Email'], ['created_at', 'Subscribed']],
+            'columns' => [['name', 'Name'], ['email', 'Email'], ['phone', 'Phone'], ['created_at', 'Subscribed']],
             'fields' => [],
         ],
     ],

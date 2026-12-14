@@ -72,9 +72,14 @@
                             <img src="{{ str_starts_with($values[$key], 'http') ? $values[$key] : \Illuminate\Support\Facades\Storage::url($values[$key]) }}" alt="Current popup image" class="mt-3 h-32 w-48 rounded-lg object-cover">
                         @endif
                     @elseif ($field['type'] === 'textarea')
-                        <textarea id="{{ $key }}" name="{{ $key }}" rows="3" class="w-full rounded border px-3 py-2">{{ old($key, $values[$key] ?? 'Get yatra updates, offers and travel inspiration in your inbox.') }}</textarea>
+                        <textarea id="{{ $key }}" name="{{ $key }}" rows="3" class="w-full rounded border px-3 py-2">{{ old($key, $values[$key] ?? ($key === 'popup_message' ? 'Receive a personalized travel itinerary and a consultation with our travel advisors.' : 'Get yatra updates, offers and travel inspiration in your inbox.')) }}</textarea>
                     @else
-                        @php($defaultValue = $key === 'popup_delay_seconds' ? '5' : ($key === 'popup_title' ? 'Stay connected with Unlimited Yatra' : 'Get updates'))
+                        @php($defaultValue = match ($key) {
+                            'popup_delay_seconds' => '5',
+                            'popup_title' => 'Get your dream trip planned by experts',
+                            'popup_button_text' => 'SUBMIT',
+                            default => 'Get updates',
+                        })
                         <input id="{{ $key }}" type="{{ $field['type'] }}" name="{{ $key }}" value="{{ old($key, $values[$key] ?? $defaultValue) }}" @if ($field['type'] === 'number') min="1" max="60" @endif class="w-full rounded border px-3 py-2">
                     @endif
                 @endif

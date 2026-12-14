@@ -108,13 +108,21 @@
                                 @foreach ($item->gallery_urls as $i => $url)
                                     <label class="text-xs text-center">
                                         <img src="{{ $url }}" class="h-20 w-28 object-cover rounded mb-1" alt="">
-                                        <input type="checkbox" name="remove_{{ $name }}[]" value="{{ $item->gallery[$i] }}"> remove
+                                        <input type="checkbox" name="remove_{{ $name }}[]" value="{{ $item->gallery[$i] }}" data-gallery-remove> remove
                                     </label>
                                 @endforeach
                             </div>
                         @endif
-                        <input type="file" name="{{ $name }}[]" accept="image/*" multiple class="w-full border rounded-lg px-3 py-2 bg-gray-50">
-                        <p class="text-xs text-gray-400 mt-1">You can select many images at once. New images are added to the existing gallery.</p>
+                        <div data-image-gallery-upload @if(!empty($f['max_images'])) data-max-images="{{ $f['max_images'] }}" @endif data-existing-count="{{ count($item->$name ?? []) }}">
+                            <input type="file" name="{{ $name }}[]" accept="image/*" multiple class="w-full border rounded-lg px-3 py-2 bg-gray-50">
+                            <p class="text-xs text-gray-400 mt-1">
+                                @if (!empty($f['max_images']))
+                                    Add up to {{ $f['max_images'] }} additional photos, such as the vehicle interior. Existing photos count toward this limit.
+                                @else
+                                    You can select many images at once. New images are added to the existing gallery.
+                                @endif
+                            </p>
+                        </div>
                         @break
                     @case('date')
                         <input type="date" name="{{ $name }}" value="{{ $value instanceof \Carbon\Carbon ? $value->format('Y-m-d') : ($value ? \Illuminate\Support\Str::substr($value, 0, 10) : '') }}" class="w-full border rounded-lg px-3 py-2">
@@ -190,6 +198,17 @@
                 nextIndex += 1;
             }
         });
+    });
+    document.querySelectorAll('[data-image-gallery-upload][data-max-images]').forEach((gallery) => {
+        const input = gallery.querySelector('input[type="file"]');
+        const updateValidity = () => {
+            const removed = document.querySelectorAll('[data-gallery-remove]:checked').length;
+            const available = Number(gallery.dataset.maxImages) - (Number(gallery.dataset.existingCount) - removed);
+            const selected = input.files.length;
+            input.setCustomValidity(selected > available ? `Select no more than ${Math.max(available, 0)} additional photo(s).` : '');
+        };
+        input.addEventListener('change', updateValidity);
+        document.querySelectorAll('[data-gallery-remove]').forEach((checkbox) => checkbox.addEventListener('change', updateValidity));
     });
 </script>
 @endsection

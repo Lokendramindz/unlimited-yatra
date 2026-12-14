@@ -283,21 +283,42 @@
             ? (str_starts_with($popupImage, 'http') ? $popupImage : \Illuminate\Support\Facades\Storage::url($popupImage))
             : asset('images/pilgrimage-popup.svg');
     @endphp
-    <dialog id="site-intent-popup" aria-labelledby="site-intent-popup-title" class="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-3xl overflow-hidden rounded-2xl bg-white p-0 text-gray-800 shadow-2xl backdrop:bg-slate-950/60">
-        <div class="grid sm:grid-cols-[.8fr_1.2fr]">
-            <img src="{{ $popupImageUrl }}" alt="Pilgrimage landscape" class="h-48 w-full object-cover sm:h-full">
-            <div class="relative p-6 sm:p-8">
-                <button type="button" data-popup-close aria-label="Close popup" class="absolute right-4 top-4 rounded-full p-2 text-2xl leading-none text-gray-500 hover:bg-gray-100 hover:text-gray-900">&times;</button>
-                <p class="mb-2 text-sm font-semibold uppercase tracking-wide text-saffron-700">Unlimited Yatra</p>
-                <h2 id="site-intent-popup-title" class="pr-8 font-display text-2xl text-maroon-800">{{ $site['popup_title'] ?? 'Stay connected with Unlimited Yatra' }}</h2>
-                <p class="mt-3 whitespace-pre-line text-sm leading-relaxed text-gray-600">{{ $site['popup_message'] ?? 'Get yatra updates, offers and travel inspiration in your inbox.' }}</p>
-                <form id="site-intent-popup-form" action="{{ route('subscribe') }}" method="POST" class="mt-5 flex flex-col gap-3">
+    <dialog id="site-intent-popup" aria-labelledby="site-intent-popup-title" class="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-y-auto bg-transparent p-4 text-gray-800 backdrop:bg-slate-950/45 backdrop:backdrop-blur-sm">
+        <div class="relative flex min-h-full justify-center py-4">
+            <img src="{{ $popupImageUrl }}" alt="" aria-hidden="true" class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-10 blur-sm">
+            <div class="relative z-10 my-auto w-full max-w-[26.25rem] rounded-[2rem] bg-white p-8 shadow-[0_24px_70px_rgba(15,23,42,.24)]">
+                <button type="button" data-popup-close aria-label="Close popup" class="absolute right-5 top-5 flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-2xl leading-none text-slate-600 transition hover:bg-slate-200 hover:text-slate-900">&times;</button>
+                <p class="mb-7 inline-flex rounded-full bg-[#173d4d] px-4 py-2 text-xs font-bold uppercase tracking-wide text-white shadow-md">Personalized consultation</p>
+                <h2 id="site-intent-popup-title" class="pr-2 font-display text-[2.5rem] leading-[1.05] text-maroon-800">{{ $site['popup_title'] ?? 'Get your dream trip planned by experts' }}</h2>
+                <p class="mt-6 whitespace-pre-line text-sm leading-relaxed text-gray-600 sm:text-base">{{ $site['popup_message'] ?? 'Receive a personalized travel itinerary and a consultation with our travel advisors.' }}</p>
+                <form id="site-intent-popup-form" action="{{ route('subscribe') }}" method="POST" class="mt-8 space-y-6">
                     @csrf
-                    <label for="site-intent-popup-email" class="sr-only">Your email address</label>
-                    <input id="site-intent-popup-email" type="email" name="email" required autocomplete="email" placeholder="Your email address" class="min-w-0 flex-1 rounded-lg border border-gray-300 px-4 py-3 focus:border-saffron-600 focus:outline-none focus:ring-2 focus:ring-saffron-200">
-                    <button type="submit" class="site-btn site-btn-primary">{{ $site['popup_button_text'] ?? 'Get updates' }}</button>
+                    <div>
+                        <label for="site-intent-popup-name" class="sr-only">Your full name</label>
+                        <input id="site-intent-popup-name" type="text" name="name" required maxlength="120" autocomplete="name" value="{{ old('name') }}" placeholder="Enter your full name" class="w-full rounded-2xl border border-slate-200 bg-white px-5 py-5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-[#f05264] focus:outline-none focus:ring-2 focus:ring-[#f05264]/20">
+                        @error('name')<p class="mt-1 text-xs text-red-700">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label for="site-intent-popup-email" class="sr-only">Your email address</label>
+                        <input id="site-intent-popup-email" type="email" name="email" required maxlength="150" autocomplete="email" value="{{ old('email') }}" placeholder="Enter your email address" class="w-full rounded-2xl border border-slate-200 bg-white px-5 py-5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-[#f05264] focus:outline-none focus:ring-2 focus:ring-[#f05264]/20">
+                        @error('email')<p class="mt-1 text-xs text-red-700">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <div class="flex overflow-hidden rounded-2xl border border-slate-200 bg-white focus-within:border-[#f05264] focus-within:ring-2 focus-within:ring-[#f05264]/20">
+                            <span aria-label="India country calling code" class="inline-flex shrink-0 items-center gap-1 border-r border-gray-200 px-3 text-sm text-gray-700">
+                                <svg class="h-4 w-6 shrink-0 rounded-sm" viewBox="0 0 24 16" aria-hidden="true">
+                                    <path fill="#FF9933" d="M0 0h24v5.34H0z"/><path fill="#fff" d="M0 5.33h24v5.34H0z"/><path fill="#138808" d="M0 10.66h24V16H0z"/><circle cx="12" cy="8" r="2" fill="none" stroke="#000080" stroke-width=".6"/>
+                                </svg>
+                                +91
+                            </span>
+                            <label for="site-intent-popup-phone" class="sr-only">Your phone number</label>
+                            <input id="site-intent-popup-phone" type="tel" name="phone" required maxlength="30" autocomplete="tel-national" value="{{ old('phone') }}" placeholder="Enter your phone number" class="min-w-0 flex-1 px-3 py-5 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none">
+                        </div>
+                        @error('phone')<p class="mt-1 text-xs text-red-700">{{ $message }}</p>@enderror
+                    </div>
+                    <button type="submit" class="site-btn site-btn-primary w-full rounded-2xl py-5 text-base font-bold shadow-lg">{{ $site['popup_button_text'] ?? 'SUBMIT' }}</button>
                 </form>
-                @error('email')<p class="mt-2 text-sm text-red-600">{{ $message }}</p>@enderror
+                <p class="mt-6 flex flex-nowrap items-center gap-1 text-[11px] leading-relaxed text-gray-600"><span aria-hidden="true">💎</span><span>Premium Travel Experiences Guaranteed!</span><a href="{{ route('page.show', 'privacy-policy') }}" class="underline decoration-[#f05264] underline-offset-2 hover:text-[#173d4d]">Privacy policy</a></p>
             </div>
         </div>
     </dialog>

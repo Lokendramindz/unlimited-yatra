@@ -312,9 +312,24 @@ class ResourceController extends Controller
                 ];
             }
             if ($f['type'] === 'images') {
-                $rules[$f['name']] = 'nullable|array';
+                $maxImages = $f['max_images'] ?? null;
+                $rules[$f['name']] = ['nullable', 'array'];
                 $rules[$f['name'].'.*'] = 'image|max:5120';
                 $rules['remove_'.$f['name']] = 'nullable|array';
+                if ($maxImages) {
+                    $name = $f['name'];
+                    $rules[$name][] = 'max:'.$maxImages;
+                    $rules[$name][] = static function ($attribute, $value, $fail) use ($item, $maxImages, $name, $request) {
+                        $existing = collect($item?->{$name} ?? []);
+                        $remove = $request->input('remove_'.$name, []);
+                        $remove = is_array($remove) ? $remove : [];
+                        $remaining = $existing->count() - count(array_intersect($existing->all(), $remove));
+
+                        if ($remaining + count($value ?? []) > $maxImages) {
+                            $fail('You can keep up to '.$maxImages.' images in this gallery.');
+                        }
+                    };
+                }
                 continue;
             }
             $rules[$f['name']] = $rule;
