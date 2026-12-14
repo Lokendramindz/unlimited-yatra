@@ -15,9 +15,17 @@ class Fleet extends Model
         'is_popular' => 'boolean',
         'air_conditioning' => 'boolean',
         'driver_included' => 'boolean',
+        'gallery' => 'array',
     ];
 
     public function reviews() { return $this->hasMany(Review::class); }
+
+    public function getGalleryUrlsAttribute(): array
+    {
+        return collect($this->gallery ?? [])
+            ->map(fn ($image) => str_starts_with($image, 'http') ? $image : \Illuminate\Support\Facades\Storage::url($image))
+            ->all();
+    }
 
     public function getFeatureListAttribute(): array
     {

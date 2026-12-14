@@ -62,13 +62,33 @@ class EnquiryController extends Controller
 
     public function subscribe(Request $request)
     {
-        $data = $request->validate(['email' => 'required|email|max:150']);
-        Subscriber::firstOrCreate($data);
+        $data = $request->validate([
+            'name' => 'nullable|string|max:120',
+            'phone' => 'nullable|string|max:30',
+            'email' => 'required|email|max:150',
+        ]);
+        if (! empty($data['phone']) && ! str_starts_with(trim($data['phone']), '+')) {
+            $data['phone'] = '+91 '.trim($data['phone']);
+        }
+
+        Subscriber::updateOrCreate(
+            ['email' => $data['email']],
+            array_filter([
+                'name' => $data['name'] ?? null,
+                'phone' => $data['phone'] ?? null,
+            ], fn ($value) => $value !== null && $value !== ''),
+        );
+        $details = array_filter([
+            'Name' => $data['name'] ?? null,
+            'Phone' => $data['phone'] ?? null,
+            'Email' => $data['email'],
+        ], fn ($value) => $value !== null && $value !== '');
+
         $this->mailer->send(
             'Newsletter subscription',
-            ['Email' => $data['email']],
+            $details,
             $data['email'],
-            '',
+            $data['name'] ?? '',
             'You are subscribed to our newsletter. We look forward to sharing yatra updates and offers with you.',
         );
 

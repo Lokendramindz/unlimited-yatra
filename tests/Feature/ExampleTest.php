@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Category;
+use App\Models\Banner;
 use App\Models\Fleet;
 use App\Models\Guide;
 use App\Models\MenuItem;
@@ -11,7 +12,9 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Models\Yatra;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
@@ -28,13 +31,20 @@ class ExampleTest extends TestCase
 
     public function test_homepage_returns_seo_metadata(): void
     {
+        Banner::create([
+            'title' => 'Travel India in Comfort & Style',
+            'image' => 'hero-test.jpg',
+            'is_active' => true,
+        ]);
+
         $response = $this->get('/');
 
         $response->assertOk()
             ->assertSee('<meta name="description"', false)
             ->assertSee('<link rel="canonical"', false)
             ->assertSee('TravelAgency', false)
-            ->assertSee('Travel India in Comfort &amp; Style', false);
+            ->assertSee('Travel India in Comfort &amp; Style', false)
+            ->assertSee('md:text-[3rem] md:leading-none', false);
     }
 
     public function test_admin_can_save_a_yatra_with_daily_itinerary_content(): void
@@ -388,7 +398,8 @@ class ExampleTest extends TestCase
         $this->get(route('home'))
             ->assertOk()
             ->assertSee('Admin Fleet Vehicle')
-            ->assertSee(route('fleet.show', 'admin-fleet-vehicle'));
+            ->assertSee(route('fleet.show', 'admin-fleet-vehicle'))
+            ->assertSee('h-full w-full object-cover object-center', false);
 
         $this->get(route('sitemap'))
             ->assertOk()
@@ -502,5 +513,57 @@ class ExampleTest extends TestCase
             ->assertSee('Test Pilgrimage Van')
             ->assertSee('Jaipur Airport')
             ->assertSee('Varanasi Hotel');
+    }
+
+    public function test_vehicle_gallery_allows_up_to_five_images_and_shows_them_publicly(): void
+    {
+        Storage::fake('public');
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+
+        $this->get(route('admin.resource.create', 'fleets'))
+            ->assertOk()
+            ->assertSee('Additional vehicle photos (up to 5)')
+            ->assertSee('data-max-images="5"', false);
+
+        $photos = [];
+        for ($index = 1; $index <= 5; $index++) {
+            $photos[] = UploadedFile::fake()->image('vehicle-'.$index.'.jpg');
+        }
+
+        $this->post(route('admin.resource.store', 'fleets'), [
+            'name' => 'Gallery Vehicle',
+            'slug' => 'gallery-vehicle',
+            'is_active' => '1',
+            'gallery' => $photos,
+        ])->assertRedirect(route('admin.resource.index', 'fleets'));
+
+        $fleet = Fleet::where('slug', 'gallery-vehicle')->firstOrFail();
+        $this->assertCount(5, $fleet->gallery);
+
+        $this->get(route('fleet.show', $fleet->slug))
+            ->assertOk()
+            ->assertSee('More photos of this vehicle')
+            ->assertSee('Gallery Vehicle additional photo 5');
+
+        $this->put(route('admin.resource.update', ['resource' => 'fleets', 'id' => $fleet->id]), [
+            'name' => $fleet->name,
+            'is_active' => '1',
+            'remove_gallery' => [$fleet->gallery[0]],
+            'gallery' => [UploadedFile::fake()->image('replacement.jpg')],
+        ])->assertRedirect(route('admin.resource.index', 'fleets'));
+
+        $fleet->refresh();
+        $this->assertCount(5, $fleet->gallery);
+
+        $this->from(route('admin.resource.edit', ['resource' => 'fleets', 'id' => $fleet->id]))
+            ->put(route('admin.resource.update', ['resource' => 'fleets', 'id' => $fleet->id]), [
+                'name' => $fleet->name,
+                'gallery' => [UploadedFile::fake()->image('sixth.jpg')],
+            ])
+            ->assertSessionHasErrors('gallery');
+
+        $this->get(route('fleet'))
+            ->assertOk()
+            ->assertSee('h-full w-full object-cover object-center', false);
     }
 }

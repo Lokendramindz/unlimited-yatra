@@ -59,13 +59,34 @@ class PublicFormMailTest extends TestCase
     public function test_newsletter_subscription_sends_both_emails_and_marks_popup_success(): void
     {
         $this->from(route('home'))->post(route('subscribe'), [
+            'name' => 'Asha Sharma',
+            'phone' => '9876543210',
             'email' => 'subscriber@example.com',
         ])->assertRedirect(route('home'))
             ->assertSessionHas('popup_subscribed', true);
 
+        $this->assertDatabaseHas('subscribers', [
+            'email' => 'subscriber@example.com',
+            'name' => 'Asha Sharma',
+            'phone' => '+91 9876543210',
+        ]);
         Mail::assertSent(AdminFormSubmissionMail::class, fn ($mail) => $mail->formName === 'Newsletter subscription'
             && $mail->hasTo('admin@example.com'));
         Mail::assertSent(CustomerThankYouMail::class, fn ($mail) => $mail->hasTo('subscriber@example.com'));
+    }
+
+    public function test_footer_newsletter_signup_still_accepts_email_only(): void
+    {
+        $this->post(route('subscribe'), [
+            'email' => 'footer-subscriber@example.com',
+        ])->assertRedirect()
+            ->assertSessionHas('popup_subscribed', true);
+
+        $this->assertDatabaseHas('subscribers', [
+            'email' => 'footer-subscriber@example.com',
+            'name' => null,
+            'phone' => null,
+        ]);
     }
 
     public function test_yatra_and_transport_reviews_send_both_emails(): void
@@ -133,6 +154,9 @@ class PublicFormMailTest extends TestCase
             ->assertOk()
             ->assertSee('Entry / exit popup')
             ->assertSee('name="popup_trigger"', false)
+            ->assertSee('name="popup_trust_message"', false)
+            ->assertSee('name="popup_privacy_label"', false)
+            ->assertSee('name="popup_privacy_link"', false)
             ->assertSee('name="popup_image"', false);
 
         $this->from(route('admin.website-settings'))->post(route('admin.website-settings.update'), [
@@ -142,19 +166,35 @@ class PublicFormMailTest extends TestCase
             'popup_title' => 'Plan your next yatra',
             'popup_message' => 'Leave your email to receive trip updates.',
             'popup_button_text' => 'Send updates',
+            'popup_trust_message' => 'Talk to our travel experts.',
+            'popup_privacy_label' => 'View privacy details',
+            'popup_privacy_link' => 'https://example.com/privacy',
         ])->assertRedirect(route('admin.website-settings'));
 
         $this->assertDatabaseHas('settings', ['key' => 'popup_enabled', 'value' => '0']);
         $this->assertDatabaseHas('settings', ['key' => 'popup_trigger', 'value' => 'exit']);
         $this->assertDatabaseHas('settings', ['key' => 'popup_delay_seconds', 'value' => '8']);
+        $this->assertDatabaseHas('settings', ['key' => 'popup_privacy_link', 'value' => 'https://example.com/privacy']);
         $this->get(route('home'))->assertDontSee('id="site-intent-popup"', false);
     }
 
     public function test_popup_uses_the_default_illustration_when_no_image_is_uploaded(): void
     {
+        Setting::create(['key' => 'popup_trust_message', 'value' => 'A promise from our travel team.']);
+        Setting::create(['key' => 'popup_privacy_label', 'value' => 'Read the privacy notice']);
+        Setting::create(['key' => 'popup_privacy_link', 'value' => 'https://example.com/privacy']);
+
         $this->get(route('home'))
             ->assertOk()
-            ->assertSee('images/pilgrimage-popup.svg');
+            ->assertSee('images/pilgrimage-popup.svg')
+            ->assertSee('Personalized consultation')
+            ->assertSee('Get your dream trip planned by experts')
+            ->assertSee('name="name"', false)
+            ->assertSee('name="email"', false)
+            ->assertSee('name="phone"', false)
+            ->assertSee('A promise from our travel team.')
+            ->assertSee('Read the privacy notice')
+            ->assertSee('href="https://example.com/privacy"', false);
     }
 
     public function test_pinterest_url_can_be_saved_and_shown_on_the_site(): void

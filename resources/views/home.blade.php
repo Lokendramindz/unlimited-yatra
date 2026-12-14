@@ -33,7 +33,7 @@
                         <div class="relative mx-auto flex h-full max-w-7xl items-center px-6 pb-32 pt-8 sm:px-10 md:pb-36">
                             <div class="max-w-2xl text-white">
                                 <p class="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-orange-200 sm:text-sm">{{ $site['tagline'] ?? 'Tailor made authentic yatras since 2006' }}</p>
-                                <h1 class="max-w-xl font-display text-4xl font-bold leading-tight sm:text-5xl md:text-6xl">{{ $b->title }}</h1>
+                                <h1 class="max-w-xl font-display text-4xl font-bold leading-tight sm:text-5xl md:text-[3rem] md:leading-none">{{ $b->title }}</h1>
                                 @if ($b->subtitle)<p class="mt-4 max-w-lg text-base text-white/85 sm:text-lg">{{ $b->subtitle }}</p>@endif
                                 @if ($b->button_text)
                                     <a href="{{ $b->button_link ?: route('yatras.index') }}" class="site-btn site-btn-primary mt-7">{{ $b->button_text }} <span aria-hidden="true">→</span></a>
@@ -281,9 +281,9 @@
         <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             @foreach ($fleets as $v)
                 <article class="group flex h-full flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
-                    <a href="{{ route('fleet.show', $v->slug) }}" class="relative block bg-slate-100 p-4">
+                    <a href="{{ route('fleet.show', $v->slug) }}" class="relative block aspect-[16/10] overflow-hidden bg-slate-100">
                         @if ($v->is_popular)<span class="absolute left-4 top-4 z-10 rounded-full bg-[#172944] px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-amber-300">Popular</span>@endif
-                        <img src="{{ $v->image_url }}" alt="{{ $v->name }}" loading="lazy" class="aspect-[16/10] w-full object-contain mix-blend-multiply">
+                        <img src="{{ $v->image_url }}" alt="{{ $v->name }}" loading="lazy" class="block h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105">
                     </a>
                     <div class="flex flex-1 flex-col p-4">
                         <h3 class="font-semibold text-lg text-gray-800 group-hover:text-saffron-700"><a href="{{ route('fleet.show', $v->slug) }}">{{ $v->name }}</a></h3>
