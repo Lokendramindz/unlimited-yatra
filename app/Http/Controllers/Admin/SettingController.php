@@ -48,6 +48,26 @@ class SettingController extends Controller
                 'boolean' => 'nullable|boolean',
                 'number' => 'nullable|integer|between:1,60',
                 'select' => 'required|in:'.implode(',', array_keys($field['options'])),
+                'url' => [
+                    'nullable',
+                    'string',
+                    'max:1024',
+                    static function ($attribute, $value, $fail) {
+                        if ($value === null || $value === '') {
+                            return;
+                        }
+
+                        $isRelativePath = str_starts_with($value, '/') && ! str_starts_with($value, '//');
+                        $isAnchor = str_starts_with($value, '#');
+                        $scheme = parse_url($value, PHP_URL_SCHEME);
+                        $isWebUrl = filter_var($value, FILTER_VALIDATE_URL)
+                            && in_array(strtolower((string) $scheme), ['http', 'https'], true);
+
+                        if (! $isRelativePath && ! $isAnchor && ! $isWebUrl) {
+                            $fail('The URL must be a site path, anchor, or HTTP(S) link.');
+                        }
+                    },
+                ],
                 default => 'nullable|string|max:2000',
             };
         }

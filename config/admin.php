@@ -288,6 +288,9 @@ return [
         'popup_title' => ['label' => 'Popup heading', 'type' => 'text'],
         'popup_message' => ['label' => 'Popup message', 'type' => 'textarea'],
         'popup_button_text' => ['label' => 'Popup button text', 'type' => 'text'],
+        'popup_trust_message' => ['label' => 'Popup trust statement', 'type' => 'text'],
+        'popup_privacy_label' => ['label' => 'Popup privacy link text', 'type' => 'text'],
+        'popup_privacy_link' => ['label' => 'Popup privacy link URL', 'type' => 'url'],
         'popup_image' => ['label' => 'Popup image (optional; uses an illustration if empty)', 'type' => 'image'],
     ],
 ];

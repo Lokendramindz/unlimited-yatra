@@ -286,21 +286,21 @@
     <dialog id="site-intent-popup" aria-labelledby="site-intent-popup-title" class="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-y-auto bg-transparent p-4 text-gray-800 backdrop:bg-slate-950/45 backdrop:backdrop-blur-sm">
         <div class="relative flex min-h-full justify-center py-4">
             <img src="{{ $popupImageUrl }}" alt="" aria-hidden="true" class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-10 blur-sm">
-            <div class="relative z-10 my-auto w-full max-w-[26.25rem] rounded-[2rem] bg-white p-8 shadow-[0_24px_70px_rgba(15,23,42,.24)]">
+            <div class="relative z-10 my-auto w-full max-w-[30rem] rounded-[2rem] bg-white p-6 shadow-[0_24px_70px_rgba(15,23,42,.24)] sm:p-8">
                 <button type="button" data-popup-close aria-label="Close popup" class="absolute right-5 top-5 flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-2xl leading-none text-slate-600 transition hover:bg-slate-200 hover:text-slate-900">&times;</button>
                 <p class="mb-7 inline-flex rounded-full bg-[#173d4d] px-4 py-2 text-xs font-bold uppercase tracking-wide text-white shadow-md">Personalized consultation</p>
                 <h2 id="site-intent-popup-title" class="pr-2 font-display text-[2.5rem] leading-[1.05] text-maroon-800">{{ $site['popup_title'] ?? 'Get your dream trip planned by experts' }}</h2>
                 <p class="mt-6 whitespace-pre-line text-sm leading-relaxed text-gray-600 sm:text-base">{{ $site['popup_message'] ?? 'Receive a personalized travel itinerary and a consultation with our travel advisors.' }}</p>
-                <form id="site-intent-popup-form" action="{{ route('subscribe') }}" method="POST" class="mt-8 space-y-6">
+                <form id="site-intent-popup-form" action="{{ route('subscribe') }}" method="POST" class="mt-6 space-y-5">
                     @csrf
                     <div>
                         <label for="site-intent-popup-name" class="sr-only">Your full name</label>
-                        <input id="site-intent-popup-name" type="text" name="name" required maxlength="120" autocomplete="name" value="{{ old('name') }}" placeholder="Enter your full name" class="w-full rounded-2xl border border-slate-200 bg-white px-5 py-5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-[#f05264] focus:outline-none focus:ring-2 focus:ring-[#f05264]/20">
+                        <input id="site-intent-popup-name" type="text" name="name" required maxlength="120" autocomplete="name" value="{{ old('name') }}" placeholder="Enter your full name" class="w-full rounded-2xl border border-slate-200 bg-white px-5 py-4 text-sm text-gray-800 placeholder:text-gray-400 focus:border-[#f05264] focus:outline-none focus:ring-2 focus:ring-[#f05264]/20">
                         @error('name')<p class="mt-1 text-xs text-red-700">{{ $message }}</p>@enderror
                     </div>
                     <div>
                         <label for="site-intent-popup-email" class="sr-only">Your email address</label>
-                        <input id="site-intent-popup-email" type="email" name="email" required maxlength="150" autocomplete="email" value="{{ old('email') }}" placeholder="Enter your email address" class="w-full rounded-2xl border border-slate-200 bg-white px-5 py-5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-[#f05264] focus:outline-none focus:ring-2 focus:ring-[#f05264]/20">
+                        <input id="site-intent-popup-email" type="email" name="email" required maxlength="150" autocomplete="email" value="{{ old('email') }}" placeholder="Enter your email address" class="w-full rounded-2xl border border-slate-200 bg-white px-5 py-4 text-sm text-gray-800 placeholder:text-gray-400 focus:border-[#f05264] focus:outline-none focus:ring-2 focus:ring-[#f05264]/20">
                         @error('email')<p class="mt-1 text-xs text-red-700">{{ $message }}</p>@enderror
                     </div>
                     <div>
@@ -312,13 +312,17 @@
                                 +91
                             </span>
                             <label for="site-intent-popup-phone" class="sr-only">Your phone number</label>
-                            <input id="site-intent-popup-phone" type="tel" name="phone" required maxlength="30" autocomplete="tel-national" value="{{ old('phone') }}" placeholder="Enter your phone number" class="min-w-0 flex-1 px-3 py-5 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none">
+                            <input id="site-intent-popup-phone" type="tel" name="phone" required maxlength="30" autocomplete="tel-national" value="{{ old('phone') }}" placeholder="Enter your phone number" class="min-w-0 flex-1 px-3 py-4 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none">
                         </div>
                         @error('phone')<p class="mt-1 text-xs text-red-700">{{ $message }}</p>@enderror
                     </div>
                     <button type="submit" class="site-btn site-btn-primary w-full rounded-2xl py-5 text-base font-bold shadow-lg">{{ $site['popup_button_text'] ?? 'SUBMIT' }}</button>
                 </form>
-                <p class="mt-6 flex flex-nowrap items-center gap-1 text-[11px] leading-relaxed text-gray-600"><span aria-hidden="true">💎</span><span>Premium Travel Experiences Guaranteed!</span><a href="{{ route('page.show', 'privacy-policy') }}" class="underline decoration-[#f05264] underline-offset-2 hover:text-[#173d4d]">Privacy policy</a></p>
+                <p class="mt-5 flex flex-wrap items-center gap-1 text-[11px] leading-relaxed text-gray-600">
+                    <span aria-hidden="true">💎</span>
+                    <span>{{ $site['popup_trust_message'] ?? 'Premium Travel Experiences Guaranteed!' }}</span>
+                    <a href="{{ $site['popup_privacy_link'] ?? '/page/privacy-policy' }}" class="underline decoration-[#f05264] underline-offset-2 hover:text-[#173d4d]">{{ $site['popup_privacy_label'] ?? 'Privacy policy' }}</a>
+                </p>
             </div>
         </div>
     </dialog>

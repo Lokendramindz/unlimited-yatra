@@ -73,11 +73,15 @@
                         @endif
                     @elseif ($field['type'] === 'textarea')
                         <textarea id="{{ $key }}" name="{{ $key }}" rows="3" class="w-full rounded border px-3 py-2">{{ old($key, $values[$key] ?? ($key === 'popup_message' ? 'Receive a personalized travel itinerary and a consultation with our travel advisors.' : 'Get yatra updates, offers and travel inspiration in your inbox.')) }}</textarea>
+                    @elseif ($field['type'] === 'url')
+                        <input id="{{ $key }}" type="text" name="{{ $key }}" value="{{ old($key, $values[$key] ?? '/page/privacy-policy') }}" placeholder="/page/privacy-policy or https://example.com/privacy" class="w-full rounded border px-3 py-2">
                     @else
                         @php($defaultValue = match ($key) {
                             'popup_delay_seconds' => '5',
                             'popup_title' => 'Get your dream trip planned by experts',
                             'popup_button_text' => 'SUBMIT',
+                            'popup_trust_message' => 'Premium Travel Experiences Guaranteed!',
+                            'popup_privacy_label' => 'Privacy policy',
                             default => 'Get updates',
                         })
                         <input id="{{ $key }}" type="{{ $field['type'] }}" name="{{ $key }}" value="{{ old($key, $values[$key] ?? $defaultValue) }}" @if ($field['type'] === 'number') min="1" max="60" @endif class="w-full rounded border px-3 py-2">
