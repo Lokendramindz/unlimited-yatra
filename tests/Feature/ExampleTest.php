@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Category;
 use App\Models\Banner;
 use App\Models\Fleet;
+use App\Models\Faq;
 use App\Models\Guide;
 use App\Models\MenuItem;
 use App\Models\Review;
@@ -49,20 +50,24 @@ class ExampleTest extends TestCase
 
     public function test_admin_can_save_a_yatra_with_daily_itinerary_content(): void
     {
+        $category = Category::create(['name' => 'Varanasi', 'slug' => 'varanasi']);
+        $secondCategory = Category::create(['name' => 'Sacred Cities', 'slug' => 'sacred-cities']);
+
         $this->actingAs(User::factory()->create(['is_admin' => true]))
             ->get(route('admin.resource.create', 'yatras'))
             ->assertOk()
             ->assertSee('data-add-day', false)
             ->assertSee('itinerary_days[0][title]', false)
             ->assertSee('data-rich-text-editor', false)
-            ->assertSee('data-faq-editor', false);
+            ->assertSee('data-faq-editor', false)
+            ->assertSee('data-category-picker', false);
 
         $days = [
             ['title' => 'Day 1 - Arrival', 'content' => 'Arrive and <strong>visit</strong> the temple.'],
             ['title' => 'Day 2 - Darshan', 'content' => 'Attend <strong>morning darshan</strong> and depart.'],
         ];
         $faqs = [
-            ['question' => 'Can the trip be customized?', 'answer' => 'Yes, the itinerary can be tailored to your group.'],
+            ['question' => 'Can the trip be customized?', 'answer' => '<p>Yes, the <strong>itinerary</strong> can be tailored.</p><script>alert(3)</script>'],
         ];
 
         $this->post(route('admin.resource.store', 'yatras'), [
@@ -70,6 +75,7 @@ class ExampleTest extends TestCase
             'destination' => 'Varanasi',
             'duration_days' => 2,
             'duration_nights' => 1,
+            'category_ids' => [$category->id, $secondCategory->id],
             'is_active' => '1',
             'description' => '<p>Overview with <strong onclick="alert(2)">important details</strong>.</p><script>alert(1)</script>',
             'itinerary_days' => $days,
@@ -80,8 +86,21 @@ class ExampleTest extends TestCase
             'slug' => 'test-pilgrimage-itinerary',
             'description' => '<p>Overview with <strong>important details</strong>.</p>',
             'itinerary' => json_encode($days, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-            'faqs' => json_encode($faqs, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            'faqs' => json_encode([
+                ['question' => 'Can the trip be customized?', 'answer' => '<p>Yes, the <strong>itinerary</strong> can be tailored.</p>'],
+            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
         ]);
+        $yatra = Yatra::where('slug', 'test-pilgrimage-itinerary')->firstOrFail();
+        $this->assertSame([$category->id, $secondCategory->id], $yatra->categories->modelKeys());
+        $this->assertDatabaseHas('category_yatra', ['category_id' => $category->id, 'yatra_id' => $yatra->id]);
+        $this->assertDatabaseHas('category_yatra', ['category_id' => $secondCategory->id, 'yatra_id' => $yatra->id]);
+        $editForm = $this->get(route('admin.resource.edit', ['yatras', $yatra->id]))->assertOk();
+        foreach ([$category->id, $secondCategory->id] as $selectedCategoryId) {
+            $this->assertMatchesRegularExpression(
+                '/name="category_ids\[\]" value="'.$selectedCategoryId.'"\s+checked/',
+                $editForm->getContent()
+            );
+        }
 
         $this->get(route('yatras.show', 'test-pilgrimage-itinerary'))
             ->assertOk()
@@ -89,6 +108,7 @@ class ExampleTest extends TestCase
             ->assertSee('<section id="itinerary"', false)
             ->assertSee('<strong>important details</strong>', false)
             ->assertSee('<strong>morning darshan</strong>', false)
+            ->assertSee('<strong>itinerary</strong>', false)
             ->assertSee('Can the trip be customized?')
             ->assertDontSee('<script>alert(1)</script>', false)
             ->assertDontSee('onclick=', false)
@@ -98,8 +118,11 @@ class ExampleTest extends TestCase
             ->assertSee('Arrive and <strong>visit</strong> the temple.', false)
             ->assertSee('Day 2 - Darshan')
             ->assertSee('Attend <strong>morning darshan</strong> and depart.', false);
+        $this->get(route('yatras.index', ['category' => $secondCategory->slug]))
+            ->assertOk()
+            ->assertSee('Test pilgrimage itinerary');
 
-        $yatraId = \App\Models\Yatra::where('slug', 'test-pilgrimage-itinerary')->value('id');
+        $yatraId = $yatra->id;
         $this->from(route('yatras.show', 'test-pilgrimage-itinerary'))
             ->post(route('reviews.yatras.store', 'test-pilgrimage-itinerary'), [
                 'reviewer_name' => 'Yatra Guest',
@@ -113,6 +136,38 @@ class ExampleTest extends TestCase
             ->assertOk()
             ->assertSee('aria-label="List view"', false)
             ->assertSee('flex flex-col gap-4', false);
+    }
+
+    public function test_admin_can_save_and_publicly_render_rich_text_faq_answers(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $this->actingAs($admin)
+            ->get(route('admin.resource.create', 'faqs'))
+            ->assertOk()
+            ->assertSee('data-rich-text-editor', false);
+
+        $this->from(route('admin.resource.create', 'faqs'))
+            ->post(route('admin.resource.store', 'faqs'), [
+                'question' => 'Can I book by phone?',
+                'answer' => '',
+                'is_active' => '1',
+            ])
+            ->assertSessionHasErrors('answer');
+
+        $this->post(route('admin.resource.store', 'faqs'), [
+            'question' => 'Can I book by phone?',
+            'answer' => '<p>Yes, <strong>call us</strong>.</p><script>alert(1)</script>',
+            'is_active' => '1',
+        ])->assertRedirect(route('admin.resource.index', 'faqs'));
+
+        $this->assertDatabaseHas('faqs', [
+            'question' => 'Can I book by phone?',
+            'answer' => '<p>Yes, <strong>call us</strong>.</p>',
+        ]);
+        $this->get(route('faqs'))
+            ->assertOk()
+            ->assertSee('<strong>call us</strong>', false)
+            ->assertDontSee('<script>alert(1)</script>', false);
     }
 
     public function test_yatra_related_section_can_show_six_packages(): void

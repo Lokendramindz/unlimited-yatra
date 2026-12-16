@@ -15,6 +15,8 @@ class Yatra extends Model
 
     public function category() { return $this->belongsTo(Category::class); }
 
+    public function categories() { return $this->belongsToMany(Category::class)->orderBy('sort_order'); }
+
     public function reviews() { return $this->hasMany(Review::class); }
 
     public function scopeActive($q) { return $q->where('is_active', true); }

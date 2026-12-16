@@ -9,7 +9,11 @@
     @if ($editing) @method('PUT') @endif
 
     @foreach ($cfg['fields'] as $f)
-        @php $name = $f['name']; $value = old($name, $item->$name ?? ($f['default'] ?? null)); @endphp
+        @php
+            $name = $f['name'];
+            $value = old($name, $item->$name ?? ($f['default'] ?? null));
+            if ($f['type'] === 'multi_select') $value = old($name, $editing ? $item->categories->modelKeys() : []);
+        @endphp
         <div>
             @if ($f['type'] === 'checkbox')
                 <label class="flex items-center gap-2">
@@ -71,7 +75,7 @@
                                             <button type="button" data-remove-faq class="text-sm text-red-600 hover:underline">Remove FAQ</button>
                                         </div>
                                         <input name="faqs[{{ $index }}][question]" value="{{ old('faqs.'.$index.'.question', $faq['question'] ?? '') }}" placeholder="Enter a question" class="w-full border rounded-lg px-3 py-2">
-                                        <textarea name="faqs[{{ $index }}][answer]" rows="3" placeholder="Add a clear answer for customers." class="w-full border rounded-lg px-3 py-2">{{ old('faqs.'.$index.'.answer', $faq['answer'] ?? '') }}</textarea>
+                                        @include('admin.resource.partials.rich-text-editor', ['name' => 'faqs['.$index.'][answer]', 'value' => old('faqs.'.$index.'.answer', $faq['answer'] ?? ''), 'label' => 'FAQ answer'])
                                     </div>
                                 @endforeach
                             </div>
@@ -84,7 +88,7 @@
                                         <button type="button" data-remove-faq class="text-sm text-red-600 hover:underline">Remove FAQ</button>
                                     </div>
                                     <input name="faqs[__INDEX__][question]" placeholder="Enter a question" class="w-full border rounded-lg px-3 py-2">
-                                    <textarea name="faqs[__INDEX__][answer]" rows="3" placeholder="Add a clear answer for customers." class="w-full border rounded-lg px-3 py-2"></textarea>
+                                    @include('admin.resource.partials.rich-text-editor', ['name' => 'faqs[__INDEX__][answer]', 'value' => '', 'label' => 'FAQ answer'])
                                 </div>
                             </template>
                         </div>
@@ -96,6 +100,37 @@
                                 <option value="{{ $k }}" @selected((string) $value === (string) $k)>{{ $label }}</option>
                             @endforeach
                         </select>
+                        @break
+                    @case('multi_select')
+                        @php
+                            $selectedValues = array_map('strval', $value ?? []);
+                            $selectOptions = $f['options'] ?? $options[$name] ?? [];
+                        @endphp
+                        <div data-category-picker x-data="{ open: false, selectedCount: {{ count($selectedValues) }} }" @click.outside="open = false" @keydown.escape.window="open = false" class="relative">
+                            <button type="button" @click="open = !open" :aria-expanded="open.toString()"
+                                    class="flex w-full items-center justify-between rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-left shadow-sm hover:border-orange-400 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-100">
+                                <span x-text="selectedCount ? `${selectedCount} categor${selectedCount === 1 ? 'y' : 'ies'} selected` : 'Select categories'"></span>
+                                <svg class="h-4 w-4 text-gray-500 transition-transform" :class="{ 'rotate-180': open }" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.09 1.03l-4.25 4.5a.75.75 0 0 1-1.09 0l-4.25-4.5a.75.75 0 0 1 .02-1.05Z" clip-rule="evenodd"/></svg>
+                            </button>
+                            <div x-show="open" x-cloak x-transition.origin.top.left class="absolute z-30 mt-2 w-full overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xl">
+                                <div class="flex items-center justify-between border-b border-gray-100 px-3 py-2">
+                                    <span class="text-xs font-medium text-gray-500">Choose one or more categories</span>
+                                    <button type="button" @click="$refs.categoryOptions.querySelectorAll('input:checked').forEach(input => input.checked = false); selectedCount = 0" class="text-xs font-medium text-orange-700 hover:text-orange-800">Clear</button>
+                                </div>
+                                <div x-ref="categoryOptions" role="group" aria-label="Yatra categories" class="max-h-64 overflow-y-auto p-1.5">
+                                    @foreach ($selectOptions as $k => $label)
+                                        <label class="flex cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-sm text-gray-700 hover:bg-orange-50">
+                                            <input type="checkbox" name="{{ $name }}[]" value="{{ $k }}"
+                                                   @checked(in_array((string) $k, $selectedValues, true))
+                                                   @change="selectedCount = $refs.categoryOptions.querySelectorAll('input:checked').length"
+                                                   class="h-4 w-4 shrink-0 accent-orange-600">
+                                            <span>{{ $label }}</span>
+                                        </label>
+                                    @endforeach
+                                </div>
+                            </div>
+                        </div>
+                        <p class="mt-1 text-xs text-gray-500">Selected categories are shown with checked boxes.</p>
                         @break
                     @case('image')
                         @if ($editing && $item->$name)<img src="{{ $item->image_url }}" class="h-24 rounded mb-2" alt="">@endif

@@ -9,7 +9,7 @@
         'mainEntity' => collect($yatra->faq_list)->map(fn ($faq) => [
             '@type' => 'Question',
             'name' => $faq['question'],
-            'acceptedAnswer' => ['@type' => 'Answer', 'text' => $faq['answer']],
+            'acceptedAnswer' => ['@type' => 'Answer', 'text' => strip_tags(\App\Support\RichText::sanitize($faq['answer']))],
         ])->values()->all(),
     ];
     $tripSchema = [
@@ -194,7 +194,7 @@
                                     <svg class="h-5 w-5 shrink-0 text-saffron-600 transition-transform" :class="openFaq === {{ $loop->iteration }} ? 'rotate-180' : ''" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 7 6 6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
                                 </button>
                             </h3>
-                            <div id="yatra-faq-{{ $loop->iteration }}" x-show="openFaq === {{ $loop->iteration }}" x-cloak style="display:none" class="pb-4 pr-8 text-sm leading-relaxed text-gray-600">{{ $faq['answer'] }}</div>
+                            <div id="yatra-faq-{{ $loop->iteration }}" x-show="openFaq === {{ $loop->iteration }}" x-cloak style="display:none" class="prose prose-sm max-w-none pb-4 pr-8 text-gray-600">{!! \App\Support\RichText::sanitize($faq['answer']) !!}</div>
                         </article>
                     @endforeach
                 </div>
