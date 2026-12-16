@@ -8,7 +8,7 @@
         'mainEntity' => $faqs->map(fn ($faq) => [
             '@type' => 'Question',
             'name' => $faq->question,
-            'acceptedAnswer' => ['@type' => 'Answer', 'text' => $faq->answer],
+            'acceptedAnswer' => ['@type' => 'Answer', 'text' => strip_tags(\App\Support\RichText::sanitize($faq->answer))],
         ])->values()->all(),
     ];
 @endphp
@@ -23,7 +23,7 @@
             <button class="w-full text-left px-5 py-4 font-medium flex justify-between" @click="open = open === {{ $i + 1 }} ? 0 : {{ $i + 1 }}">
                 <span>{{ $faq->question }}</span><span x-text="open === {{ $i + 1 }} ? '−' : '+'" class="text-saffron-600 text-xl">+</span>
             </button>
-            <div x-show="open === {{ $i + 1 }}" x-cloak style="display:none" class="px-5 pb-4 text-sm text-gray-600">{{ $faq->answer }}</div>
+            <div x-show="open === {{ $i + 1 }}" x-cloak style="display:none" class="prose prose-sm max-w-none px-5 pb-4 text-gray-600">{!! \App\Support\RichText::sanitize($faq->answer) !!}</div>
         </div>
     @endforeach
     <div class="pt-8 text-center"><p class="text-gray-500">Still have questions?</p><a href="{{ route('contact') }}" class="site-btn site-btn-primary mt-3">Ask our yatra expert</a></div>

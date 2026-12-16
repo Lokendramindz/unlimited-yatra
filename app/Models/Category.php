@@ -13,6 +13,6 @@ class Category extends Model
 
     protected $casts = ['sort_order' => 'integer'];
 
-    public function yatras() { return $this->hasMany(Yatra::class); }
+    public function yatras() { return $this->belongsToMany(Yatra::class); }
 
 }

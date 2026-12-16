@@ -23,7 +23,7 @@ return [
             'fields' => [
                 ['name' => 'title', 'label' => 'Title', 'type' => 'text', 'rules' => 'required|max:255'],
                 ['name' => 'slug', 'label' => 'Slug (auto if empty)', 'type' => 'text', 'rules' => 'nullable|max:255'],
-                ['name' => 'category_id', 'label' => 'Category', 'type' => 'select', 'relation' => ['Category', 'name'], 'rules' => 'nullable|exists:categories,id'],
+                ['name' => 'category_ids', 'label' => 'Categories', 'type' => 'multi_select', 'relation' => ['Category', 'name'], 'rules' => 'nullable|array', 'item_rules' => 'integer|exists:categories,id'],
                 ['name' => 'destination', 'label' => 'Destination', 'type' => 'text', 'rules' => 'required|max:255'],
                 ['name' => 'duration_days', 'label' => 'Duration (days)', 'type' => 'number', 'rules' => 'required|integer|min:1'],
                 ['name' => 'duration_nights', 'label' => 'Duration (nights)', 'type' => 'number', 'rules' => 'nullable|integer|min:0'],
@@ -136,7 +136,7 @@ return [
             'columns' => [['question', 'Question'], ['is_active', 'Active', 'bool']],
             'fields' => [
                 ['name' => 'question', 'label' => 'Question', 'type' => 'text', 'rules' => 'required|max:255'],
-                ['name' => 'answer', 'label' => 'Answer', 'type' => 'textarea', 'rows' => 5, 'rules' => 'required'],
+                ['name' => 'answer', 'label' => 'Answer', 'type' => 'richtext', 'rules' => 'required|string|max:50000'],
                 $active, $sort,
             ],
         ],

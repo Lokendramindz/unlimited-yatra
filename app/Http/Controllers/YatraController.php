@@ -9,22 +9,30 @@ class YatraController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Yatra::active()->with('category')->withApprovedReviewSummary();
+        $query = Yatra::active()->with(['category', 'categories'])->withApprovedReviewSummary();
         $title = 'All Yatras';
         $intro = 'Tailor made authentic yatras to sacred destinations across India, Nepal and Tibet.';
         $banner = null;
 
         if ($request->filled('type')) {          // domestic | international
-            $query->whereHas('category', fn ($q) => $q->where('type', $request->type));
+            $type = $request->type;
+            $query->where(fn ($q) => $q
+                ->whereHas('categories', fn ($categories) => $categories->where('type', $type))
+                ->orWhereHas('category', fn ($category) => $category->where('type', $type)));
             $title = $request->type === 'international' ? 'International Yatras' : 'Indian Yatras';
         }
         if ($request->filled('region')) {        // east | west | north | south
-            $query->whereHas('category', fn ($q) => $q->where('region', $request->region));
+            $region = $request->region;
+            $query->where(fn ($q) => $q
+                ->whereHas('categories', fn ($categories) => $categories->where('region', $region))
+                ->orWhereHas('category', fn ($category) => $category->where('region', $region)));
             $title = ucfirst($request->region).' India Yatras';
         }
         if ($request->filled('category')) {
             $cat = Category::where('slug', $request->category)->firstOrFail();
-            $query->where('category_id', $cat->id);
+            $query->where(fn ($q) => $q
+                ->whereHas('categories', fn ($categories) => $categories->whereKey($cat->id))
+                ->orWhere('category_id', $cat->id));
             $title = $cat->name;
             $intro = $cat->description ?: $intro;
             $banner = $cat->image_url;
@@ -66,9 +74,18 @@ class YatraController extends Controller
 
     public function show(string $slug)
     {
-        $yatra = Yatra::active()->with('category')->where('slug', $slug)->firstOrFail();
-        $related = Yatra::active()->withApprovedReviewSummary()->where('id', '!=', $yatra->id)
-            ->where('category_id', $yatra->category_id)->limit(6)->get();
+        $yatra = Yatra::active()->with(['category', 'categories'])->where('slug', $slug)->firstOrFail();
+        $categoryIds = $yatra->categories->modelKeys();
+        if ($yatra->category_id) {
+            $categoryIds[] = $yatra->category_id;
+        }
+        $relatedQuery = Yatra::active()->withApprovedReviewSummary()->where('id', '!=', $yatra->id);
+        if ($categoryIds) {
+            $relatedQuery->where(fn ($query) => $query
+                ->whereHas('categories', fn ($categories) => $categories->whereIn('categories.id', $categoryIds))
+                ->orWhereIn('category_id', $categoryIds));
+        }
+        $related = $relatedQuery->limit(6)->get();
         $popular = Yatra::active()->withApprovedReviewSummary()->where('is_featured', true)
             ->where('id', '!=', $yatra->id)->whereNotIn('id', $related->modelKeys())
             ->orderBy('sort_order')->limit(8)->get();

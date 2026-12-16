@@ -72,10 +72,16 @@ class ResourceController extends Controller
                 $query->where('is_active', $request->input('status') === 'active');
             }
             if ($request->filled('type')) {
-                $query->whereHas('category', fn ($q) => $q->where('type', $request->input('type')));
+                $type = $request->input('type');
+                $query->where(fn ($q) => $q
+                    ->whereHas('categories', fn ($categories) => $categories->where('type', $type))
+                    ->orWhereHas('category', fn ($category) => $category->where('type', $type)));
             }
             if ($request->filled('category_id')) {
-                $query->where('category_id', $request->input('category_id'));
+                $categoryId = $request->input('category_id');
+                $query->where(fn ($q) => $q
+                    ->whereHas('categories', fn ($categories) => $categories->whereKey($categoryId))
+                    ->orWhere('category_id', $categoryId));
             }
             if ($request->filled('featured')) {
                 $query->where('is_featured', $request->input('featured') === 'yes');
@@ -149,7 +155,8 @@ class ResourceController extends Controller
 
         $this->applyMenuLocation($request, $cfg);
         $data = $this->menuAttributes($this->payload($request, $cfg, null), $cfg);
-        $model::create($data);
+        $item = $model::create($data);
+        $this->syncConfiguredRelations($request, $cfg, $item);
 
         return redirect()->route('admin.resource.index', $resource)->with('success', $cfg['singular'].' created.');
     }
@@ -171,6 +178,7 @@ class ResourceController extends Controller
         $this->applyMenuLocation($request, $cfg);
 
         $item->update($this->menuAttributes($this->payload($request, $cfg, $item), $cfg));
+        $this->syncConfiguredRelations($request, $cfg, $item);
 
         return redirect()->route('admin.resource.index', $resource)->with('success', $cfg['singular'].' updated.');
     }
@@ -228,7 +236,7 @@ class ResourceController extends Controller
             if ($f['type'] === 'faq_list') {
                 $rules['faqs'] = 'nullable|array|max:30';
                 $rules['faqs.*.question'] = 'nullable|string|max:255';
-                $rules['faqs.*.answer'] = 'nullable|string|max:3000';
+                $rules['faqs.*.answer'] = 'nullable|string|max:50000';
                 continue;
             }
             if ($f['type'] === 'itinerary') {
@@ -238,7 +246,12 @@ class ResourceController extends Controller
                 continue;
             }
             if ($f['type'] === 'richtext') {
-                $rule = 'nullable|string|max:50000';
+                $rule = str_starts_with($rule, 'required') ? 'required|string|max:50000' : 'nullable|string|max:50000';
+            }
+            if ($f['type'] === 'multi_select') {
+                $rules[$f['name']] = 'nullable|array';
+                $rules[$f['name'].'.*'] = $f['item_rules'] ?? 'string';
+                continue;
             }
             if ($f['type'] === 'image') {
                 $rule = (($f['required_on_create'] ?? false) && ! $item ? 'required' : 'nullable').'|image|max:5120';
@@ -380,12 +393,14 @@ class ResourceController extends Controller
                     $faqs = collect($request->input('faqs', []))
                         ->map(fn ($faq) => [
                             'question' => trim((string) ($faq['question'] ?? '')),
-                            'answer' => trim((string) ($faq['answer'] ?? '')),
+                            'answer' => RichText::sanitize(trim((string) ($faq['answer'] ?? ''))),
                         ])
                         ->filter(fn ($faq) => $faq['question'] !== '' && $faq['answer'] !== '')
                         ->values()
                         ->all();
                     $data[$name] = $faqs ? json_encode($faqs, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null;
+                    break;
+                case 'multi_select':
                     break;
                 default:
                     $val = $validated[$name] ?? ($f['default'] ?? null);
@@ -420,7 +435,7 @@ class ResourceController extends Controller
     {
         $out = [];
         foreach ($cfg['fields'] as $f) {
-            if (($f['type'] ?? '') === 'select' && isset($f['relation'])) {
+            if (in_array(($f['type'] ?? ''), ['select', 'multi_select'], true) && isset($f['relation'])) {
                 [$m, $label] = $f['relation'];
                 if ($cfg['model'] === 'MenuItem' && $f['name'] === 'parent_id') {
                     $query = MenuItem::whereNull('parent_id')
@@ -437,5 +452,23 @@ class ResourceController extends Controller
             }
         }
         return $out;
+    }
+
+    protected function syncConfiguredRelations(Request $request, array $cfg, $item): void
+    {
+        foreach ($cfg['fields'] as $field) {
+            if (($field['type'] ?? null) !== 'multi_select') {
+                continue;
+            }
+
+            $ids = $request->input($field['name'], []);
+            $ids = is_array($ids) ? array_values($ids) : [];
+            $item->categories()->sync($ids);
+
+            if ($cfg['model'] === 'Yatra' && $field['name'] === 'category_ids') {
+                $item->category_id = $ids[0] ?? null;
+                $item->save();
+            }
+        }
     }
 }
