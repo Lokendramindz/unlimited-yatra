@@ -245,6 +245,16 @@ class ResourceController extends Controller
                 $rules['itinerary_days.*.content'] = 'nullable|string|max:10000';
                 continue;
             }
+            if ($f['type'] === 'hotel_options') {
+                $rules[$f['name']] = 'nullable|array';
+                foreach (array_keys($f['tiers']) as $tier) {
+                    $prefix = $f['name'].'.'.$tier;
+                    $rules[$prefix] = 'nullable|array|max:30';
+                    $rules[$prefix.'.*.nights'] = 'nullable|required_with:'.$prefix.'.*.description|integer|min:1|max:365';
+                    $rules[$prefix.'.*.description'] = 'nullable|required_with:'.$prefix.'.*.nights|string|max:500';
+                }
+                continue;
+            }
             if ($f['type'] === 'richtext') {
                 $rule = str_starts_with($rule, 'required') ? 'required|string|max:50000' : 'nullable|string|max:50000';
             }
@@ -347,7 +357,11 @@ class ResourceController extends Controller
             }
             $rules[$f['name']] = $rule;
         }
-        $validated = $request->validate($rules);
+        $messages = [
+            'hotel_options.*.*.nights.required_with' => 'Enter the number of nights for this hotel.',
+            'hotel_options.*.*.description.required_with' => 'Enter the hotel and location for this stay.',
+        ];
+        $validated = $request->validate($rules, $messages);
 
         $data = [];
         foreach ($cfg['fields'] as $f) {
@@ -388,6 +402,24 @@ class ResourceController extends Controller
                         ->values()
                         ->all();
                     $data[$name] = $days ? json_encode($days, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null;
+                    break;
+                case 'hotel_options':
+                    $hotelOptions = [];
+                    foreach ($f['tiers'] as $tier => $label) {
+                        $rows = collect($request->input($name.'.'.$tier, []))
+                            ->filter(fn ($row) => is_array($row))
+                            ->map(fn ($row) => [
+                                'nights' => ($row['nights'] ?? '') !== '' ? (int) $row['nights'] : null,
+                                'description' => trim((string) ($row['description'] ?? '')),
+                            ])
+                            ->filter(fn ($row) => $row['nights'] !== null && $row['description'] !== '')
+                            ->values()
+                            ->all();
+                        if ($rows) {
+                            $hotelOptions[$tier] = $rows;
+                        }
+                    }
+                    $data[$name] = $hotelOptions ?: null;
                     break;
                 case 'faq_list':
                     $faqs = collect($request->input('faqs', []))

@@ -60,7 +60,22 @@ class ExampleTest extends TestCase
             ->assertSee('itinerary_days[0][title]', false)
             ->assertSee('data-rich-text-editor', false)
             ->assertSee('data-faq-editor', false)
-            ->assertSee('data-category-picker', false);
+            ->assertSee('data-category-picker', false)
+            ->assertSee('data-hotel-editor', false)
+            ->assertSee('hotel_options[luxury][0][nights]', false);
+
+        $this->from(route('admin.resource.create', 'yatras'))
+            ->post(route('admin.resource.store', 'yatras'), [
+                'title' => 'Incomplete hotel test',
+                'destination' => 'Kathmandu',
+                'duration_days' => 1,
+                'hotel_options' => [
+                    'luxury' => [['nights' => '', 'description' => 'The Soaltee Kathmandu']],
+                ],
+            ])
+            ->assertSessionHasErrors([
+                'hotel_options.luxury.0.nights' => 'Enter the number of nights for this hotel.',
+            ]);
 
         $days = [
             ['title' => 'Day 1 - Arrival', 'content' => 'Arrive and <strong>visit</strong> the temple.'],
@@ -79,6 +94,14 @@ class ExampleTest extends TestCase
             'is_active' => '1',
             'description' => '<p>Overview with <strong onclick="alert(2)">important details</strong>.</p><script>alert(1)</script>',
             'itinerary_days' => $days,
+            'hotel_options' => [
+                'luxury' => [
+                    ['nights' => 4, 'description' => 'The Soaltee Kathmandu or similar in Kathmandu'],
+                ],
+                'comfort' => [
+                    ['nights' => 1, 'description' => 'Sarangkot Mountain Lodge or similar in Pokhara'],
+                ],
+            ],
             'faqs' => $faqs,
         ])->assertRedirect(route('admin.resource.index', 'yatras'));
 
@@ -91,6 +114,14 @@ class ExampleTest extends TestCase
             ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
         ]);
         $yatra = Yatra::where('slug', 'test-pilgrimage-itinerary')->firstOrFail();
+        $this->assertSame([
+            'luxury' => [
+                ['nights' => 4, 'description' => 'The Soaltee Kathmandu or similar in Kathmandu'],
+            ],
+            'comfort' => [
+                ['nights' => 1, 'description' => 'Sarangkot Mountain Lodge or similar in Pokhara'],
+            ],
+        ], $yatra->hotel_options);
         $this->assertSame([$category->id, $secondCategory->id], $yatra->categories->modelKeys());
         $this->assertDatabaseHas('category_yatra', ['category_id' => $category->id, 'yatra_id' => $yatra->id]);
         $this->assertDatabaseHas('category_yatra', ['category_id' => $secondCategory->id, 'yatra_id' => $yatra->id]);
@@ -106,6 +137,11 @@ class ExampleTest extends TestCase
             ->assertOk()
             ->assertSee('href="#overview"', false)
             ->assertSee('<section id="itinerary"', false)
+            ->assertSee('Hotel Categories')
+            ->assertSee('Luxury (5 Star)')
+            ->assertSee('4 Nights')
+            ->assertSee('The Soaltee Kathmandu or similar in Kathmandu')
+            ->assertSee('Comfort (4 Star)')
             ->assertSee('<strong>important details</strong>', false)
             ->assertSee('<strong>morning darshan</strong>', false)
             ->assertSee('<strong>itinerary</strong>', false)
@@ -196,6 +232,7 @@ class ExampleTest extends TestCase
 
         $response = $this->get(route('yatras.show', 'current-package'))->assertOk();
         $response->assertSee('lg:grid-cols-4', false);
+        $response->assertSee('Hotel details for this category are available on request.');
         for ($index = 1; $index <= 6; $index++) {
             $response->assertSee('Related package '.$index);
         }
