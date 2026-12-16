@@ -99,6 +99,11 @@
 @section('content')
 @include('partials.page-hero', ['heroTitle' => $yatra->title, 'heroSub' => $yatra->short_description, 'heroImage' => $yatra->image_url,
     'crumbs' => ['Yatras' => route('yatras.index'), ($yatra->category->name ?? 'Yatra') => $yatra->category ? route('yatras.index', ['category' => $yatra->category->slug]) : null, $yatra->title => null]])
+@php
+    $hotelTierField = collect(config('admin.resources.yatras.fields'))->firstWhere('type', 'hotel_options');
+    $hotelTiers = $hotelTierField['tiers'] ?? [];
+    $hotelOptions = $yatra->hotel_options ?? [];
+@endphp
 
 {{-- Quick facts --}}
 <section class="bg-saffron-50 border-b">
@@ -116,6 +121,7 @@
             <div class="flex gap-2 overflow-x-auto text-sm font-medium">
                 <a href="#overview" data-yatra-section-link aria-current="location" class="shrink-0 border-b-2 border-saffron-600 px-3 py-4 text-saffron-700 hover:border-saffron-600 hover:text-saffron-700">Overview</a>
                 <a href="#itinerary" data-yatra-section-link class="shrink-0 border-b-2 border-transparent px-3 py-4 text-gray-600 hover:border-saffron-600 hover:text-saffron-700">Itinerary</a>
+                <a href="#hotel-options" data-yatra-section-link class="shrink-0 border-b-2 border-transparent px-3 py-4 text-gray-600 hover:border-saffron-600 hover:text-saffron-700">Hotels</a>
                 <a href="#inclusions" data-yatra-section-link class="shrink-0 border-b-2 border-transparent px-3 py-4 text-gray-600 hover:border-saffron-600 hover:text-saffron-700">Inclusions</a>
                 @if ($yatra->faq_list)<a href="#yatra-faqs" data-yatra-section-link class="shrink-0 border-b-2 border-transparent px-3 py-4 text-gray-600 hover:border-saffron-600 hover:text-saffron-700">FAQs</a>@endif
                 <a href="#gallery" data-yatra-section-link class="shrink-0 border-b-2 border-transparent px-3 py-4 text-gray-600 hover:border-saffron-600 hover:text-saffron-700">Gallery</a>
@@ -163,6 +169,43 @@
                 @empty
                     <p class="rounded-xl border border-gray-200 bg-gray-50 px-5 py-4 text-gray-600">Detailed itinerary will be shared on enquiry. Every yatra can be tailored to your group.</p>
                 @endforelse
+            </div>
+        </section>
+
+        <section id="hotel-options" class="scroll-mt-36 border-t border-gray-200 py-10" aria-labelledby="hotel-options-heading">
+            <h2 id="hotel-options-heading" class="font-display text-3xl text-maroon-800">Hotel Categories</h2>
+            <p class="mt-2 text-sm text-gray-600">Choose a hotel category to view the suggested stays for this yatra.</p>
+            <div x-data="{ activeTier: 'luxury' }" class="mt-5">
+                <nav aria-label="Hotel accommodation categories" class="flex flex-wrap border-b border-gray-200">
+                    @foreach ($hotelTiers as $tier => $label)
+                        <button type="button" @click="activeTier = '{{ $tier }}'" :aria-pressed="(activeTier === '{{ $tier }}').toString()"
+                                :class="activeTier === '{{ $tier }}' ? 'border-gray-200 border-b-white bg-white text-maroon-800' : 'border-transparent text-gray-500 hover:bg-gray-50 hover:text-gray-800'"
+                                class="relative -mb-px rounded-t-lg border px-3 py-2.5 text-sm font-medium sm:px-4">
+                            {{ $label }}
+                        </button>
+                    @endforeach
+                </nav>
+                <div class="rounded-b-xl border border-t-0 border-gray-200 bg-white px-4 sm:px-5">
+                    @foreach ($hotelTiers as $tier => $label)
+                        <div x-show="activeTier === '{{ $tier }}'" @unless ($loop->first) style="display:none" @endunless>
+                            @if (!empty($hotelOptions[$tier]))
+                                <ul class="divide-y divide-gray-200">
+                                    @foreach ($hotelOptions[$tier] as $hotel)
+                                        <li class="flex gap-3 py-4 text-sm leading-6 text-gray-700">
+                                            <svg class="mt-1 h-4 w-4 shrink-0 text-green-600" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                                <circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.5"/>
+                                                <path d="m6.5 10 2.2 2.2 4.8-4.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                            </svg>
+                                            <span><strong class="font-medium text-gray-800">{{ $hotel['nights'] }} {{ (int) $hotel['nights'] === 1 ? 'Night' : 'Nights' }}</strong> {{ $hotel['description'] }}</span>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            @else
+                                <p class="py-5 text-sm text-gray-500">Hotel details for this category are available on request.</p>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
             </div>
         </section>
 

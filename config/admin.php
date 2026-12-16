@@ -33,6 +33,12 @@ return [
                 ['name' => 'description', 'label' => 'Full description', 'type' => 'richtext'],
                 ['name' => 'highlights', 'label' => 'Highlights (one per line)', 'type' => 'textarea', 'rows' => 5],
                 ['name' => 'itinerary', 'label' => 'Day-by-day itinerary', 'type' => 'itinerary'],
+                ['name' => 'hotel_options', 'label' => 'Hotel categories', 'type' => 'hotel_options', 'tiers' => [
+                    'luxury' => 'Luxury (5 Star)',
+                    'comfort' => 'Comfort (4 Star)',
+                    'standard' => 'Standard (3 Star)',
+                    'budget' => 'Budget (2 Star)',
+                ]],
                 ['name' => 'faqs', 'label' => 'Yatra FAQs', 'type' => 'faq_list'],
                 ['name' => 'inclusions', 'label' => 'Inclusions (one per line)', 'type' => 'textarea', 'rows' => 5],
                 ['name' => 'exclusions', 'label' => 'Exclusions (one per line)', 'type' => 'textarea', 'rows' => 5],

@@ -61,6 +61,76 @@
                             </template>
                         </div>
                         @break
+                    @case('hotel_options')
+                        @php
+                            $hotelOptions = old($name, $editing ? ($item->hotel_options ?? []) : []);
+                            $hotelOptions = is_array($hotelOptions) ? $hotelOptions : [];
+                        @endphp
+                        <div data-hotel-editor x-data="{ activeTier: '{{ array_key_first($f['tiers']) }}' }" class="space-y-4">
+                            <div role="tablist" aria-label="Hotel categories" class="flex flex-wrap border-b border-gray-200">
+                                @foreach ($f['tiers'] as $tier => $label)
+                                    <button type="button" role="tab" id="hotel-tab-{{ $tier }}" aria-controls="hotel-panel-{{ $tier }}"
+                                            :aria-selected="(activeTier === '{{ $tier }}').toString()"
+                                            @click="activeTier = '{{ $tier }}'"
+                                            :class="activeTier === '{{ $tier }}' ? 'border-gray-200 border-b-white bg-white text-orange-700' : 'border-transparent text-gray-500 hover:bg-gray-50 hover:text-gray-800'"
+                                            class="relative -mb-px rounded-t-lg border px-4 py-2.5 text-sm font-medium">
+                                        {{ $label }}
+                                    </button>
+                                @endforeach
+                            </div>
+                            @foreach ($f['tiers'] as $tier => $label)
+                                @php
+                                    $rows = $hotelOptions[$tier] ?? [];
+                                    $rows = is_array($rows) && count($rows) ? $rows : [['nights' => '', 'description' => '']];
+                                    $nextHotelIndex = max(array_map('intval', array_keys($rows))) + 1;
+                                @endphp
+                                <div id="hotel-panel-{{ $tier }}" role="tabpanel" aria-labelledby="hotel-tab-{{ $tier }}"
+                                     x-show="activeTier === '{{ $tier }}'" @unless ($loop->first) style="display:none" @endunless
+                                     data-hotel-tier="{{ $tier }}" data-next-index="{{ $nextHotelIndex }}"
+                                     class="overflow-hidden rounded-b-xl border border-gray-200 bg-white">
+                                    <div data-hotel-rows class="divide-y divide-gray-100 px-4">
+                                        @foreach ($rows as $index => $hotel)
+                                            <div data-hotel-row class="grid gap-3 py-4 sm:grid-cols-[8rem_minmax(0,1fr)_auto] sm:items-center">
+                                                <label class="text-sm text-gray-600">
+                                                    <span class="mb-1 block">Nights</span>
+                                                    <input type="number" min="1" max="365" name="hotel_options[{{ $tier }}][{{ $index }}][nights]"
+                                                           value="{{ old('hotel_options.'.$tier.'.'.$index.'.nights', $hotel['nights'] ?? '') }}"
+                                                           placeholder="e.g. 4" class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-100">
+                                                </label>
+                                                <label class="text-sm text-gray-600">
+                                                    <span class="mb-1 block">Hotel and location</span>
+                                                    <input type="text" name="hotel_options[{{ $tier }}][{{ $index }}][description]"
+                                                           value="{{ old('hotel_options.'.$tier.'.'.$index.'.description', $hotel['description'] ?? '') }}"
+                                                           placeholder="The Soaltee Kathmandu or similar in Kathmandu"
+                                                           class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-100">
+                                                </label>
+                                                <button type="button" data-remove-hotel-row class="justify-self-start text-sm text-red-600 hover:underline sm:mt-6">Remove</button>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                    <div class="border-t border-gray-100 bg-gray-50 px-4 py-3">
+                                        <button type="button" data-add-hotel-row class="rounded-md border border-orange-600 px-3 py-2 text-sm font-medium text-orange-700 hover:bg-orange-50">Add hotel</button>
+                                    </div>
+                                    <template data-hotel-row-template>
+                                        <div data-hotel-row class="grid gap-3 py-4 sm:grid-cols-[8rem_minmax(0,1fr)_auto] sm:items-center">
+                                            <label class="text-sm text-gray-600">
+                                                <span class="mb-1 block">Nights</span>
+                                                <input type="number" min="1" max="365" name="hotel_options[__TIER__][__INDEX__][nights]" placeholder="e.g. 4"
+                                                       class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-100">
+                                            </label>
+                                            <label class="text-sm text-gray-600">
+                                                <span class="mb-1 block">Hotel and location</span>
+                                                <input type="text" name="hotel_options[__TIER__][__INDEX__][description]" placeholder="The Soaltee Kathmandu or similar in Kathmandu"
+                                                       class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-100">
+                                            </label>
+                                            <button type="button" data-remove-hotel-row class="justify-self-start text-sm text-red-600 hover:underline sm:mt-6">Remove</button>
+                                        </div>
+                                    </template>
+                                </div>
+                            @endforeach
+                        </div>
+                        <p class="mt-1 text-xs text-gray-500">Add the suggested hotel and number of nights for each hotel category. Empty rows are not saved.</p>
+                        @break
                     @case('faq_list')
                         @php
                             $faqs = old('faqs', $editing ? $item->faq_list : []);
@@ -216,6 +286,26 @@
                     .replaceAll('__DAY__', String(nextIndex + 1));
                 editor.querySelector('[data-itinerary-days]').insertAdjacentHTML('beforeend', day);
                 nextIndex += 1;
+            }
+        });
+    });
+    document.querySelectorAll('[data-hotel-editor]').forEach((editor) => {
+        editor.addEventListener('click', (event) => {
+            const panel = event.target.closest('[data-hotel-tier]');
+            if (!panel) return;
+
+            if (event.target.closest('[data-remove-hotel-row]')) {
+                event.target.closest('[data-hotel-row]').remove();
+                return;
+            }
+
+            if (event.target.closest('[data-add-hotel-row]')) {
+                const nextIndex = Number(panel.dataset.nextIndex || 0);
+                const row = panel.querySelector('[data-hotel-row-template]').innerHTML
+                    .replaceAll('__TIER__', panel.dataset.hotelTier)
+                    .replaceAll('__INDEX__', String(nextIndex));
+                panel.querySelector('[data-hotel-rows]').insertAdjacentHTML('beforeend', row);
+                panel.dataset.nextIndex = String(nextIndex + 1);
             }
         });
     });

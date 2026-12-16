@@ -11,7 +11,13 @@ class Yatra extends Model
 
     protected $guarded = [];
 
-    protected $casts = ['is_featured' => 'boolean', 'is_special' => 'boolean', 'is_active' => 'boolean', 'gallery' => 'array'];
+    protected $casts = [
+        'is_featured' => 'boolean',
+        'is_special' => 'boolean',
+        'is_active' => 'boolean',
+        'gallery' => 'array',
+        'hotel_options' => 'array',
+    ];
 
     public function category() { return $this->belongsTo(Category::class); }
 
