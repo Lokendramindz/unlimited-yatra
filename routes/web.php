@@ -62,6 +62,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('settings', [Admin\SettingController::class, 'update'])->name('settings.update');
         Route::get('website-settings', [Admin\SettingController::class, 'editWebsite'])->name('website-settings');
         Route::post('website-settings', [Admin\SettingController::class, 'updateWebsite'])->name('website-settings.update');
+        Route::get('account/password', [Admin\AuthController::class, 'editPassword'])->name('account.password');
+        Route::put('account/password', [Admin\AuthController::class, 'updatePassword'])->name('account.password.update');
+        Route::post('rich-text/upload-image', [Admin\AuthController::class, 'uploadRichTextImage'])->name('rich-text.upload-image');
 
         Route::get('{resource}', [Admin\ResourceController::class, 'index'])->name('resource.index');
         Route::get('{resource}/create', [Admin\ResourceController::class, 'create'])->name('resource.create');

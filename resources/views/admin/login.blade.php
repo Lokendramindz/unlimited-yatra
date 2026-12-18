@@ -4,7 +4,14 @@
 <body class="min-h-screen bg-gradient-to-br from-orange-600 to-red-900 flex items-center justify-center p-4">
 <form method="POST" action="{{ url('admin/login') }}" class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-8 space-y-4">
     @csrf
-    <h1 class="text-2xl font-bold text-center">🕉️ Unlimited Yatra</h1>
+    <div class="flex justify-center">
+        @if (! empty($adminHeaderLogo))
+            <img src="{{ \Illuminate\Support\Facades\Storage::url($adminHeaderLogo) }}" alt="Unlimited Yatra" class="max-h-16 max-w-full object-contain">
+        @else
+            <div class="flex h-16 w-16 items-center justify-center rounded-full bg-orange-600 text-xl font-bold text-white">UY</div>
+        @endif
+    </div>
+    <h1 class="text-2xl font-bold text-center">Unlimited Yatra</h1>
     <p class="text-center text-gray-500 text-sm">Admin Panel Login</p>
     @error('email')<p class="bg-red-100 text-red-700 text-sm rounded px-3 py-2">{{ $message }}</p>@enderror
     <input type="email" name="email" value="{{ old('email') }}" placeholder="Email" required autofocus class="w-full border rounded-lg px-4 py-3">
