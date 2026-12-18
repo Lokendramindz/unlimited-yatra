@@ -13,8 +13,8 @@ class DatabaseSeeder extends Seeder
     {
         $img = fn (string $seed, int $w = 1000, int $h = 700) => "https://picsum.photos/seed/$seed/$w/$h";
 
-        // Admin user — CHANGE THE PASSWORD after first login
-        User::updateOrCreate(['email' => 'admin@unlimitedyatra.com'], [
+        // Create the initial admin only if it does not already exist; seeding must not reset its password.
+        User::firstOrCreate(['email' => 'admin@unlimitedyatra.com'], [
             'name' => 'Admin', 'password' => Hash::make('Admin@12345'), 'is_admin' => true,
         ]);
 

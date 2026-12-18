@@ -249,29 +249,6 @@
     </div>
 </form>
 <script>
-    const syncRichTextEditor = (editor) => {
-        const content = editor.querySelector('[data-rich-text-content]');
-        const input = editor.querySelector('[data-rich-text-input]');
-        if (content && input) input.value = content.innerHTML;
-    };
-    document.addEventListener('mousedown', (event) => {
-        if (event.target.closest('[data-rich-text-command]')) event.preventDefault();
-    });
-    document.addEventListener('click', (event) => {
-        const button = event.target.closest('[data-rich-text-command]');
-        if (!button) return;
-        const editor = button.closest('[data-rich-text-editor]');
-        editor.querySelector('[data-rich-text-content]').focus();
-        document.execCommand(button.dataset.richTextCommand, false);
-        syncRichTextEditor(editor);
-    });
-    document.addEventListener('input', (event) => {
-        const editor = event.target.closest('[data-rich-text-content]');
-        if (editor) syncRichTextEditor(editor.closest('[data-rich-text-editor]'));
-    });
-    document.querySelector('form')?.addEventListener('submit', () => {
-        document.querySelectorAll('[data-rich-text-editor]').forEach(syncRichTextEditor);
-    });
     document.querySelectorAll('[data-itinerary-editor]').forEach((editor) => {
         let nextIndex = Number(editor.dataset.nextIndex || 0);
         editor.addEventListener('click', (event) => {

@@ -29,8 +29,8 @@
                 @if ($field['type'] === 'image')
                     <input id="{{ $key }}" type="file" name="{{ $key }}" accept="image/*" class="block w-full text-sm">
                     @if (! empty($values[$key]))<img src="{{ \Illuminate\Support\Facades\Storage::url($values[$key]) }}" alt="Current footer logo" class="mt-3 h-12 max-w-48 object-contain">@endif
-                @elseif ($field['type'] === 'textarea')
-                    <textarea id="{{ $key }}" name="{{ $key }}" rows="4" class="w-full rounded border px-3 py-2">{{ old($key, $values[$key] ?? '') }}</textarea>
+                @elseif ($field['type'] === 'richtext')
+                    @include('admin.resource.partials.rich-text-editor', ['name' => $key, 'value' => old($key, $values[$key] ?? ''), 'label' => $field['label']])
                 @else
                     <input id="{{ $key }}" name="{{ $key }}" value="{{ old($key, $values[$key] ?? '') }}" class="w-full rounded border px-3 py-2">
                 @endif
@@ -71,8 +71,8 @@
                         @if (! empty($values[$key]))
                             <img src="{{ str_starts_with($values[$key], 'http') ? $values[$key] : \Illuminate\Support\Facades\Storage::url($values[$key]) }}" alt="Current popup image" class="mt-3 h-32 w-48 rounded-lg object-cover">
                         @endif
-                    @elseif ($field['type'] === 'textarea')
-                        <textarea id="{{ $key }}" name="{{ $key }}" rows="3" class="w-full rounded border px-3 py-2">{{ old($key, $values[$key] ?? ($key === 'popup_message' ? 'Receive a personalized travel itinerary and a consultation with our travel advisors.' : 'Get yatra updates, offers and travel inspiration in your inbox.')) }}</textarea>
+                    @elseif ($field['type'] === 'richtext')
+                        @include('admin.resource.partials.rich-text-editor', ['name' => $key, 'value' => old($key, $values[$key] ?? ($key === 'popup_message' ? 'Receive a personalized travel itinerary and a consultation with our travel advisors.' : 'Get yatra updates, offers and travel inspiration in your inbox.')), 'label' => $field['label']])
                     @elseif ($field['type'] === 'url')
                         <input id="{{ $key }}" type="text" name="{{ $key }}" value="{{ old($key, $values[$key] ?? '/page/privacy-policy') }}" placeholder="/page/privacy-policy or https://example.com/privacy" class="w-full rounded border px-3 py-2">
                     @else

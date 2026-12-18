@@ -236,13 +236,13 @@ class ResourceController extends Controller
             if ($f['type'] === 'faq_list') {
                 $rules['faqs'] = 'nullable|array|max:30';
                 $rules['faqs.*.question'] = 'nullable|string|max:255';
-                $rules['faqs.*.answer'] = 'nullable|string|max:50000';
+                $rules['faqs.*.answer'] = 'nullable|string';
                 continue;
             }
             if ($f['type'] === 'itinerary') {
                 $rules['itinerary_days'] = 'nullable|array|max:100';
                 $rules['itinerary_days.*.title'] = 'nullable|string|max:255';
-                $rules['itinerary_days.*.content'] = 'nullable|string|max:10000';
+                $rules['itinerary_days.*.content'] = 'nullable|string';
                 continue;
             }
             if ($f['type'] === 'hotel_options') {
@@ -256,7 +256,7 @@ class ResourceController extends Controller
                 continue;
             }
             if ($f['type'] === 'richtext') {
-                $rule = str_starts_with($rule, 'required') ? 'required|string|max:50000' : 'nullable|string|max:50000';
+                $rule = str_starts_with($rule, 'required') ? 'required|string' : 'nullable|string';
             }
             if ($f['type'] === 'multi_select') {
                 $rules[$f['name']] = 'nullable|array';

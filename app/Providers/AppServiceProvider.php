@@ -46,5 +46,15 @@ class AppServiceProvider extends ServiceProvider
                 $view->with($shared);
             }
         );
+
+        View::composer(['admin.*', 'admin.login'], function ($view) {
+            try {
+                $headerLogo = Setting::where('key', 'header_logo')->value('value');
+            } catch (\Throwable $e) {
+                $headerLogo = null;
+            }
+
+            $view->with('adminHeaderLogo', $headerLogo);
+        });
     }
 }

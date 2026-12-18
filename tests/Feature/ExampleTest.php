@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Models\Yatra;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -46,6 +47,40 @@ class ExampleTest extends TestCase
             ->assertSee('TravelAgency', false)
             ->assertSee('Travel India in Comfort &amp; Style', false)
             ->assertSee('md:text-[3rem] md:leading-none', false);
+    }
+
+    public function test_admin_can_reset_password_from_admin_panel(): void
+    {
+        $admin = User::factory()->create([
+            'is_admin' => true,
+            'password' => Hash::make('OldPass1!'),
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.account.password'))
+            ->assertOk()
+            ->assertSee('Reset Admin Password');
+
+        $this->actingAs($admin)->put(route('admin.account.password.update'), [
+            'current_password' => 'OldPass1!',
+            'password' => 'NewPass2!',
+            'password_confirmation' => 'NewPass2!',
+        ])->assertSessionHas('success');
+
+        $this->assertTrue(Hash::check('NewPass2!', $admin->fresh()->password));
+    }
+
+    public function test_admin_can_upload_a_rich_text_image(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->create(['is_admin' => true]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.rich-text.upload-image'), [
+                'image' => UploadedFile::fake()->image('rich-text.png', 800, 600),
+            ])
+            ->assertOk()
+            ->assertJsonStructure(['url']);
     }
 
     public function test_admin_can_save_a_yatra_with_daily_itinerary_content(): void
