@@ -8,7 +8,8 @@ class RichText
 
     public static function sanitize(?string $html): string
     {
-        $html = preg_replace('/<(script|style)\b[^>]*>.*?<\/\1\s*>/is', '', (string) $html) ?? (string) $html;
+        $html = html_entity_decode((string) $html, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $html = preg_replace('/<(script|style)\b[^>]*>.*?<\/\1\s*>/is', '', $html) ?? $html;
         $clean = strip_tags($html, self::ALLOWED_TAGS);
 
         return preg_replace_callback(

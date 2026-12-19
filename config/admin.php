@@ -31,7 +31,7 @@ return [
                 ['name' => 'image', 'label' => 'Main image', 'type' => 'image'],
                 ['name' => 'short_description', 'label' => 'Short description', 'type' => 'richtext', 'rules' => 'nullable|max:500'],
                 ['name' => 'description', 'label' => 'Full description', 'type' => 'richtext'],
-                ['name' => 'highlights', 'label' => 'Highlights (one per line)', 'type' => 'richtext'],
+                ['name' => 'highlights', 'label' => 'Highlights (one per line)', 'type' => 'textarea', 'rows' => 8],
                 ['name' => 'itinerary', 'label' => 'Day-by-day itinerary', 'type' => 'itinerary'],
                 ['name' => 'hotel_options', 'label' => 'Hotel categories', 'type' => 'hotel_options', 'tiers' => [
                     'luxury' => 'Luxury (5 Star)',
@@ -276,6 +276,7 @@ return [
     ],
 
     'website_settings' => [
+        'admin_logo' => ['label' => 'Admin panel logo', 'type' => 'image'],
         'header_logo' => ['label' => 'Header logo', 'type' => 'image'],
         'header_cta_text' => ['label' => 'Header button text', 'type' => 'text'],
         'header_cta_link' => ['label' => 'Header button link', 'type' => 'text'],

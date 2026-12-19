@@ -5,8 +5,17 @@
 <form method="POST" action="{{ route('admin.website-settings.update') }}" enctype="multipart/form-data" class="max-w-3xl space-y-5">
     @csrf
     <section class="rounded-lg bg-white p-6 shadow">
+        <h2 class="mb-4 text-base font-semibold">Admin panel</h2>
+        @php($field = $fields['admin_logo'])
+        <label for="admin_logo" class="mb-1 block text-sm font-medium">{{ $field['label'] }}</label>
+        <input id="admin_logo" type="file" name="admin_logo" accept="image/*" class="block w-full text-sm">
+        @if (! empty($values['admin_logo']))<img src="{{ \Illuminate\Support\Facades\Storage::url($values['admin_logo']) }}" alt="Current admin panel logo" class="mt-3 h-12 max-w-48 object-contain">@endif
+    </section>
+
+    <section class="rounded-lg bg-white p-6 shadow">
         <h2 class="mb-4 text-base font-semibold">Header</h2>
         @foreach ($fields as $key => $field)
+            @continue($key === 'admin_logo')
             @continue(! in_array($key, ['header_logo', 'header_cta_text', 'header_cta_link'], true))
             <div class="mb-4 last:mb-0">
                 <label for="{{ $key }}" class="mb-1 block text-sm font-medium">{{ $field['label'] }}</label>

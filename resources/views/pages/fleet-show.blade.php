@@ -42,7 +42,7 @@
 
 <section class="max-w-7xl mx-auto grid gap-10 px-4 py-12 lg:grid-cols-5">
     <div class="space-y-8 lg:col-span-3">
-        <img src="{{ $fleet->image_url }}" alt="{{ $fleet->name }}" class="aspect-[16/10] w-full rounded-lg bg-slate-100 object-contain">
+        <img src="{{ $fleet->image_url }}" alt="{{ $fleet->name }}" class="aspect-[16/10] w-full rounded-lg object-cover">
         @if ($fleet->gallery_urls)
             <section aria-labelledby="vehicle-gallery-heading">
                 <h2 id="vehicle-gallery-heading" class="font-display text-2xl text-maroon-800">More photos of this vehicle</h2>

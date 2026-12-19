@@ -49,7 +49,8 @@ class AppServiceProvider extends ServiceProvider
 
         View::composer(['admin.*', 'admin.login'], function ($view) {
             try {
-                $headerLogo = Setting::where('key', 'header_logo')->value('value');
+                $adminLogo = Setting::where('key', 'admin_logo')->value('value');
+                $headerLogo = $adminLogo ?: Setting::where('key', 'header_logo')->value('value');
             } catch (\Throwable $e) {
                 $headerLogo = null;
             }
