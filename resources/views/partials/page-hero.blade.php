@@ -13,6 +13,6 @@
             @endforeach
         </nav>
         <h1 class="font-display text-3xl md:text-5xl font-bold">{{ $heroTitle }}</h1>
-        @if (!empty($heroSub))<p class="mt-3 max-w-2xl text-orange-100">{{ $heroSub }}</p>@endif
+        @if (!empty($heroSub))<div class="prose prose-invert mt-3 max-w-2xl text-orange-100 [&_*]:text-orange-100">{!! \App\Support\RichText::sanitize($heroSub) !!}</div>@endif
     </div>
 </section>

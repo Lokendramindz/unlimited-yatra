@@ -29,7 +29,7 @@
                     </div>
                     @if ($review->is_featured)<span class="mt-3 inline-block bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-800">Featured review</span>@endif
                     @if ($review->title)<h3 class="mt-3 font-semibold text-gray-800">{{ $review->title }}</h3>@endif
-                    <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-gray-600">{{ $review->body }}</p>
+                    <div class="prose prose-sm mt-2 max-w-none text-gray-600">{!! \App\Support\RichText::sanitize($review->body) !!}</div>
                 </article>
             @empty
                 <div class="border border-dashed border-slate-300 p-5 text-sm text-gray-600">No reviews published yet. Share your experience with this {{ $reviewSubject }}.</div>

@@ -82,7 +82,7 @@
         </section>
         <div>
             <h2 class="font-display text-2xl text-maroon-800">About this vehicle</h2>
-            @if ($fleet->details)<p class="mt-4 whitespace-pre-line leading-7 text-gray-600">{{ $fleet->details }}</p>@else<p class="mt-4 leading-7 text-gray-600">{{ $fleet->description }}</p>@endif
+            @if ($fleet->details)<div class="prose mt-4 max-w-none leading-7 text-gray-600">{!! \App\Support\RichText::sanitize($fleet->details) !!}</div>@else<div class="prose mt-4 max-w-none leading-7 text-gray-600">{!! \App\Support\RichText::sanitize($fleet->description) !!}</div>@endif
         </div>
         @if ($fleet->feature_list)
             <div>
@@ -106,7 +106,7 @@
                                 <svg class="h-5 w-5 shrink-0 text-[#173d4d] transition-transform" :class="openFaq === {{ $loop->iteration }} ? 'rotate-180' : ''" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 7 6 6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
                             </button>
                         </h3>
-                        <div id="vehicle-faq-{{ $loop->iteration }}" x-show="openFaq === {{ $loop->iteration }}" x-cloak style="display:none" class="pb-4 pr-8 text-sm leading-relaxed text-gray-600">{{ $faq['answer'] }}</div>
+                        <div id="vehicle-faq-{{ $loop->iteration }}" x-show="openFaq === {{ $loop->iteration }}" x-cloak style="display:none" class="prose prose-sm pb-4 pr-8 max-w-none text-gray-600">{!! \App\Support\RichText::sanitize($faq['answer']) !!}</div>
                     </article>
                 @endforeach
             </div>

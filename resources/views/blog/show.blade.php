@@ -24,7 +24,7 @@
 <section class="max-w-7xl mx-auto px-4 py-14 grid lg:grid-cols-3 gap-10">
     <article class="lg:col-span-2">
         <img src="{{ $post->image_url }}" alt="{{ $post->title }}" class="w-full rounded-2xl mb-8">
-        <div class="prose max-w-none leading-relaxed text-gray-700">{!! $post->body !!}</div>
+        <div class="prose max-w-none leading-relaxed text-gray-700">{!! \App\Support\RichText::sanitize($post->body) !!}</div>
         <div class="mt-8 flex gap-3 text-sm">
             <a target="_blank" rel="noopener" class="site-btn site-btn-whatsapp text-sm" href="https://wa.me/?text={{ urlencode($post->title.' '.url()->current()) }}">Share on WhatsApp</a>
             <a target="_blank" rel="noopener" class="site-btn site-btn-facebook text-sm" href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(url()->current()) }}">Share on Facebook</a>

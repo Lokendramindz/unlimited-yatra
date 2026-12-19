@@ -188,7 +188,7 @@
                     <div class="p-5">
                         <p class="text-xs text-gray-400">{{ optional($post->published_at)->format('d M Y') }}</p>
                         <h3 class="font-semibold text-lg mt-1 group-hover:text-saffron-600">{{ $post->title }}</h3>
-                        <p class="text-sm text-gray-500 mt-2">{{ $post->excerpt }}</p>
+                        <p class="text-sm text-gray-500 mt-2">{{ \App\Support\RichText::plainText($post->excerpt) }}</p>
                     </div>
                 </a>
             @endforeach
@@ -219,7 +219,7 @@
                     <div class="bg-white rounded-xl p-5 shadow-sm">
                         <div class="text-3xl">{{ $f->icon }}</div>
                         <h3 class="font-semibold mt-2">{{ $f->title }}</h3>
-                        <p class="text-sm text-gray-500 mt-1">{{ $f->description }}</p>
+                        <div class="prose prose-sm mt-1 max-w-none text-gray-500">{!! \App\Support\RichText::sanitize($f->description) !!}</div>
                     </div>
                 @endforeach
             </div>

@@ -215,7 +215,7 @@
                     <span aria-hidden="true" class="inline-flex h-10 w-10 items-center justify-center rounded bg-[#f05264] text-xs font-bold font-sans">UY</span>{{ $site['site_name'] ?? 'Unlimited Yatra' }}
                 @endif
             </h4>
-            <p class="max-w-xs leading-relaxed text-slate-300">{{ $site['footer_description'] ?? ($site['tagline'] ?? '') }}</p>
+            <div class="prose prose-invert prose-sm max-w-xs text-slate-300 [&_*]:text-slate-300">{!! \App\Support\RichText::sanitize($site['footer_description'] ?? ($site['tagline'] ?? '')) !!}</div>
             <div class="mt-5 flex flex-wrap gap-2">
                 @foreach (['facebook' => 'Facebook', 'instagram' => 'Instagram', 'youtube' => 'YouTube', 'twitter' => 'X', 'linkedin' => 'LinkedIn', 'pinterest' => 'Pinterest', 'whatsapp' => 'WhatsApp'] as $k => $label)
                     @if (!empty($site[$k]))
@@ -290,7 +290,7 @@
                 <button type="button" data-popup-close aria-label="Close popup" class="absolute right-5 top-5 flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-2xl leading-none text-slate-600 transition hover:bg-slate-200 hover:text-slate-900">&times;</button>
                 <p class="mb-7 inline-flex rounded-full bg-[#173d4d] px-4 py-2 text-xs font-bold uppercase tracking-wide text-white shadow-md">Personalized consultation</p>
                 <h2 id="site-intent-popup-title" class="pr-2 font-display text-[2.5rem] leading-[1.05] text-maroon-800">{{ $site['popup_title'] ?? 'Get your dream trip planned by experts' }}</h2>
-                <p class="mt-6 whitespace-pre-line text-sm leading-relaxed text-gray-600 sm:text-base">{{ $site['popup_message'] ?? 'Receive a personalized travel itinerary and a consultation with our travel advisors.' }}</p>
+                <div class="prose prose-sm mt-6 max-w-none text-gray-600 sm:text-base">{!! \App\Support\RichText::sanitize($site['popup_message'] ?? 'Receive a personalized travel itinerary and a consultation with our travel advisors.') !!}</div>
                 <form id="site-intent-popup-form" action="{{ route('subscribe') }}" method="POST" class="mt-6 space-y-5">
                     @csrf
                     <div>

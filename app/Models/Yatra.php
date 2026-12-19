@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Concerns\HasImage;
+use App\Support\RichText;
 use Illuminate\Database\Eloquent\Model;
 
 class Yatra extends Model
@@ -42,10 +43,31 @@ class Yatra extends Model
 
     public function getHighlightListAttribute(): array
     {
+        $items = RichText::listItems($this->highlights);
+
+        if ($items) {
+            return $items;
+        }
+
         return array_values(array_filter(
-            array_map('trim', preg_split('/\R/', (string) $this->highlights)),
+            array_map(fn ($highlight) => RichText::plainText($highlight), preg_split('/\R/', (string) $this->highlights)),
             fn ($highlight) => $highlight !== '' && preg_match('/[\p{L}\p{N}]/u', $highlight) === 1
         ));
+    }
+
+    public function getFormattedHighlightListAttribute(): array
+    {
+        return RichText::formattedListItems($this->highlights);
+    }
+
+    public function getFormattedInclusionListAttribute(): array
+    {
+        return RichText::formattedListItems($this->inclusions);
+    }
+
+    public function getFormattedExclusionListAttribute(): array
+    {
+        return RichText::formattedListItems($this->exclusions);
     }
 
     public function getItineraryDaysAttribute(): array
@@ -94,6 +116,6 @@ class Yatra extends Model
         return array_values(array_filter(array_map('trim', preg_split('/\\R/', (string) $text))));
     }
 
-    public function getInclusionListAttribute(): array { return $this->lines($this->inclusions); }
-    public function getExclusionListAttribute(): array { return $this->lines($this->exclusions); }
+    public function getInclusionListAttribute(): array { return RichText::listItems($this->inclusions); }
+    public function getExclusionListAttribute(): array { return RichText::listItems($this->exclusions); }
 }
