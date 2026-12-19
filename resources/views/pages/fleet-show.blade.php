@@ -84,12 +84,12 @@
             <h2 class="font-display text-2xl text-maroon-800">About this vehicle</h2>
             @if ($fleet->details)<div class="prose mt-4 max-w-none leading-7 text-gray-600">{!! \App\Support\RichText::sanitize($fleet->details) !!}</div>@else<div class="prose mt-4 max-w-none leading-7 text-gray-600">{!! \App\Support\RichText::sanitize($fleet->description) !!}</div>@endif
         </div>
-        @if ($fleet->feature_list)
+        @if ($fleet->formatted_feature_list)
             <div>
                 <h2 class="font-display text-2xl text-maroon-800">Features</h2>
                 <ul class="mt-4 grid gap-3 sm:grid-cols-2">
-                    @foreach ($fleet->feature_list as $feature)
-                        <li class="flex gap-3 border-b border-slate-200 py-3 text-gray-700"><span class="text-emerald-600" aria-hidden="true">&#10003;</span>{{ $feature }}</li>
+                    @foreach ($fleet->formatted_feature_list as $feature)
+                        <li class="flex gap-3 border-b border-slate-200 py-3 text-gray-700"><span class="text-emerald-600" aria-hidden="true">&#10003;</span><div class="prose prose-sm min-w-0 max-w-none text-gray-700 [&_*]:text-gray-700">{!! $feature !!}</div></li>
                     @endforeach
                 </ul>
             </div>

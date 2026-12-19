@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
+use App\Support\RichText;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -22,7 +23,11 @@ class SettingController extends Controller
         $request->validate(['email' => 'required|email|max:255']);
 
         foreach (array_keys(config('admin.settings')) as $key) {
-            Setting::updateOrCreate(['key' => $key], ['value' => $request->input($key)]);
+            $value = $request->input($key);
+            if ($key === 'about_text') {
+                $value = RichText::sanitize($value);
+            }
+            Setting::updateOrCreate(['key' => $key], ['value' => $value]);
         }
 
         return back()->with('success', 'Settings saved.');

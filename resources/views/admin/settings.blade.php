@@ -7,7 +7,7 @@
     @foreach ($fields as $key => $label)
         <div>
             <label for="{{ $key }}" class="block text-sm font-medium mb-1">{{ $label }}</label>
-            @if (str_contains($key, 'text') || $key === 'address')
+            @if (str_contains($key, 'text'))
                 @include('admin.resource.partials.rich-text-editor', ['name' => $key, 'value' => old($key, $values[$key] ?? ''), 'label' => $label])
             @else
                 <input id="{{ $key }}" type="{{ $key === 'email' ? 'email' : 'text' }}" name="{{ $key }}" value="{{ old($key, $values[$key] ?? '') }}" @required($key === 'email') class="w-full border rounded-lg px-3 py-2">
