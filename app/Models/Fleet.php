@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Concerns\HasImage;
+use App\Support\RichText;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
@@ -59,6 +60,11 @@ class Fleet extends Model
     public function getFeatureListAttribute(): array
     {
         return array_values(array_filter(array_map('trim', preg_split('/\R/', (string) $this->features))));
+    }
+
+    public function getFormattedFeatureListAttribute(): array
+    {
+        return RichText::formattedListItems($this->features);
     }
 
     public function getFaqListAttribute(): array

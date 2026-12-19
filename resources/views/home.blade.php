@@ -66,7 +66,7 @@
         <div class="min-w-0">
             <p class="text-saffron-600 font-semibold uppercase tracking-wider text-sm">About us</p>
             <h2 class="font-display text-3xl md:text-4xl text-maroon-800 mt-2">{{ $site['about_title'] ?? 'Authentic spiritual journeys' }}</h2>
-            <p class="mt-5 text-gray-600 leading-relaxed">{{ $site['about_text'] ?? '' }}</p>
+            <div class="prose mt-5 max-w-none text-gray-600 leading-relaxed">{!! \App\Support\RichText::sanitize($site['about_text'] ?? '') !!}</div>
             <div class="grid grid-cols-3 gap-4 mt-8 text-center">
                 <div class="bg-white rounded-xl p-4 shadow"><p class="text-2xl font-bold text-saffron-600">2006</p><p class="text-xs text-gray-500">Since</p></div>
                 <div class="bg-white rounded-xl p-4 shadow"><p class="text-2xl font-bold text-saffron-600">India</p><p class="text-xs text-gray-500">Nepal · Tibet</p></div>
@@ -244,7 +244,7 @@
                                 <span class="text-xs text-gray-500">{{ $review->created_at->format('M Y') }}</span>
                             </div>
                             @if ($review->title)<h3 class="mt-4 font-semibold text-gray-900">{{ $review->title }}</h3>@endif
-                            <p class="mt-3 flex-1 text-sm leading-relaxed text-gray-600">{{ \Illuminate\Support\Str::limit($review->body, 240) }}</p>
+                            <p class="mt-3 flex-1 text-sm leading-relaxed text-gray-600">{{ \Illuminate\Support\Str::limit(\App\Support\RichText::plainText($review->body), 240) }}</p>
                             <div class="mt-5 border-t border-slate-100 pt-4">
                                 <p class="font-semibold text-gray-900">{{ $review->reviewer_name }}</p>
                                 <p class="mt-1 text-xs text-saffron-700">{{ $review->yatra?->title ?? $review->fleet?->name ?? 'Unlimited Yatra guest' }}</p>
@@ -294,14 +294,14 @@
                             @endif
                             @if ($v->baggage_capacity)<span class="rounded bg-slate-100 px-2.5 py-1.5">{{ $v->baggage_capacity }}</span>@endif
                         </div>
-                        @if ($v->feature_list)
+                        @if ($v->formatted_feature_list)
                             <ul class="mt-4 flex-1 space-y-2 border-t border-slate-100 pt-3 text-sm text-gray-600">
-                                @foreach (array_slice($v->feature_list, 0, 3) as $feature)
-                                    <li class="flex gap-2"><span class="text-emerald-600" aria-hidden="true">&#10003;</span><span>{{ $feature }}</span></li>
+                                @foreach (array_slice($v->formatted_feature_list, 0, 3) as $feature)
+                                    <li class="flex gap-2"><span class="text-emerald-600" aria-hidden="true">&#10003;</span><div class="prose prose-sm min-w-0 max-w-none text-gray-600 [&_*]:text-gray-600">{!! $feature !!}</div></li>
                                 @endforeach
                             </ul>
                         @else
-                            <p class="mt-4 flex-1 text-sm leading-relaxed text-gray-500">{{ $v->description }}</p>
+                            <div class="prose prose-sm mt-4 flex-1 max-w-none text-gray-500">{!! \App\Support\RichText::sanitize($v->description) !!}</div>
                         @endif
                         <div class="mt-4 grid grid-cols-2 gap-2">
                             <a href="{{ route('fleet.show', $v->slug) }}" class="site-btn site-btn-secondary px-2 text-xs sm:text-sm">View details</a>
