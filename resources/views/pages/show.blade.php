@@ -6,7 +6,7 @@
 @include('partials.page-hero', ['heroTitle' => $page->title, 'heroSub' => $page->subtitle, 'heroImage' => $page->image ? $page->image_url : null, 'crumbs' => [$page->title => null]])
 
 <section class="max-w-4xl mx-auto px-4 py-14">
-    <div class="prose max-w-none leading-relaxed text-gray-700">{!! $page->content !!}</div>
+    <div class="prose max-w-none leading-relaxed text-gray-700">{!! \App\Support\RichText::sanitize($page->content) !!}</div>
 </section>
 
 @if ($features->count())
@@ -14,7 +14,7 @@
     <h2 class="font-display text-3xl text-maroon-800 text-center">Why Travel With Us</h2>
     <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-8">
         @foreach ($features as $f)
-            <div class="bg-white rounded-xl p-6 shadow-sm text-center"><div class="text-4xl">{{ $f->icon }}</div><h3 class="font-semibold mt-3">{{ $f->title }}</h3><p class="text-sm text-gray-500 mt-1">{{ $f->description }}</p></div>
+            <div class="bg-white rounded-xl p-6 shadow-sm text-center"><div class="text-4xl">{{ $f->icon }}</div><h3 class="font-semibold mt-3">{{ $f->title }}</h3><div class="prose prose-sm mt-1 max-w-none text-gray-500">{!! \App\Support\RichText::sanitize($f->description) !!}</div></div>
         @endforeach
     </div>
 </div></section>

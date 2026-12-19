@@ -71,7 +71,7 @@
                                 @endforeach
                             </ul>
                         @else
-                            <p class="mt-4 flex-1 text-sm leading-relaxed text-gray-500">{{ $v->description }}</p>
+                            <p class="mt-4 flex-1 text-sm leading-relaxed text-gray-500">{{ \App\Support\RichText::plainText($v->description) }}</p>
                         @endif
                         <div class="mt-4 grid grid-cols-2 gap-2">
                             <a href="{{ route('fleet.show', $v->slug) }}" class="site-btn site-btn-secondary px-2 text-xs sm:text-sm">View details</a>

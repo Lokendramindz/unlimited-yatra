@@ -133,11 +133,11 @@
                 <h2 class="font-display text-3xl text-maroon-800 mb-5">Overview</h2>
                 @if ($yatra->description)<div class="prose max-w-none">{!! \App\Support\RichText::sanitize($yatra->description) !!}</div>@endif
             </div>
-            @if ($yatra->highlight_list)
+            @if ($yatra->formatted_highlight_list)
                 <div>
                     <h2 class="font-display text-2xl text-maroon-800 mb-4">Yatra Highlights</h2>
                     <ul class="grid sm:grid-cols-2 gap-3">
-                        @foreach ($yatra->highlight_list as $h)<li class="flex gap-2 bg-saffron-50 rounded-xl px-4 py-3"><span class="text-saffron-600">✔</span>{{ $h }}</li>@endforeach
+                        @foreach ($yatra->formatted_highlight_list as $h)<li class="flex gap-2 bg-saffron-50 rounded-xl px-4 py-3"><span class="text-saffron-600">✔</span><div class="prose prose-sm min-w-0 max-w-none text-gray-800 [&_*]:text-gray-800">{!! $h !!}</div></li>@endforeach
                     </ul>
                 </div>
             @endif
@@ -150,7 +150,7 @@
                     @php
                         $dayNumber = $loop->iteration;
                         $dayTitle = preg_replace('/^Day\s*\d+\s*[-:–]?\s*/i', '', trim((string) ($day['title'] ?? '')));
-                        $dayTitle = $dayTitle ?: \Illuminate\Support\Str::limit(trim((string) ($day['content'] ?? '')), 80, '...');
+                        $dayTitle = $dayTitle ?: \Illuminate\Support\Str::limit(\App\Support\RichText::plainText($day['content'] ?? null), 80, '...');
                     @endphp
                     <article class="overflow-hidden rounded-xl border border-gray-200 bg-white">
                         <h3>
@@ -214,11 +214,11 @@
             <div class="grid sm:grid-cols-2 gap-8">
                 <div>
                     <h3 class="font-semibold text-green-700 mb-3">Included</h3>
-                    <ul class="space-y-3 text-sm">@forelse ($yatra->inclusion_list as $i)<li class="flex gap-2"><span class="text-green-600">✔</span>{{ $i }}</li>@empty<li class="text-gray-500">Details shared on enquiry.</li>@endforelse</ul>
+                    <ul class="space-y-3 text-sm">@forelse ($yatra->formatted_inclusion_list as $i)<li class="flex gap-2"><span class="text-green-600">✔</span><div class="prose prose-sm min-w-0 max-w-none text-gray-700 [&_*]:text-gray-700">{!! $i !!}</div></li>@empty<li class="text-gray-500">Details shared on enquiry.</li>@endforelse</ul>
                 </div>
                 <div>
                     <h3 class="font-semibold text-red-700 mb-3">Not included</h3>
-                    <ul class="space-y-3 text-sm">@forelse ($yatra->exclusion_list as $i)<li class="flex gap-2"><span class="text-red-600">✘</span>{{ $i }}</li>@empty<li class="text-gray-500">Details shared on enquiry.</li>@endforelse</ul>
+                    <ul class="space-y-3 text-sm">@forelse ($yatra->formatted_exclusion_list as $i)<li class="flex gap-2"><span class="text-red-600">✘</span><div class="prose prose-sm min-w-0 max-w-none text-gray-700 [&_*]:text-gray-700">{!! $i !!}</div></li>@empty<li class="text-gray-500">Details shared on enquiry.</li>@endforelse</ul>
                 </div>
             </div>
         </section>

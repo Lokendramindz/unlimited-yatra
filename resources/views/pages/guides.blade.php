@@ -11,7 +11,7 @@
                 <div class="p-5 text-center">
                     <h2 class="font-semibold text-lg">{{ $g->name }}</h2>
                     <p class="text-saffron-600 text-sm">{{ $g->designation }}</p>
-                    <p class="text-sm text-gray-500 mt-2">{{ $g->bio }}</p>
+                    <div class="prose prose-sm mt-2 max-w-none text-gray-500">{!! \App\Support\RichText::sanitize($g->bio) !!}</div>
                     @include('partials.guide-social-links', ['facebookUrl' => $g->facebook_url, 'instagramUrl' => $g->instagram_url, 'guideName' => $g->name])
                 </div>
             </div>

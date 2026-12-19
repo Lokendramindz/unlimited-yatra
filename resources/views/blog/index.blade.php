@@ -11,7 +11,7 @@
                 <img src="{{ $post->image_url }}" alt="{{ $post->title }}" loading="lazy" class="w-full aspect-[16/10] object-cover">
                 <div class="p-5"><p class="text-xs text-gray-400">{{ optional($post->published_at)->format('d M Y') }}</p>
                     <h2 class="font-semibold text-lg mt-1 group-hover:text-saffron-600">{{ $post->title }}</h2>
-                    <p class="text-sm text-gray-500 mt-2">{{ $post->excerpt }}</p><span class="inline-block mt-3 text-saffron-600 text-sm font-semibold">Read more →</span></div>
+                    <p class="text-sm text-gray-500 mt-2">{{ \App\Support\RichText::plainText($post->excerpt) }}</p><span class="inline-block mt-3 text-saffron-600 text-sm font-semibold">Read more →</span></div>
             </a>
         @endforeach
     </div>
