@@ -32,6 +32,9 @@ class ResourceController extends Controller
         $model = $this->modelClass($cfg);
 
         $query = $model::query();
+        if ($request->user()->isEditor() && $resource === 'posts') {
+            $query->where('author_id', $request->user()->id);
+        }
         $filterCategories = [];
         if (isset($cfg['menu_location'])) {
             $query->where('location', $cfg['menu_location']);
@@ -152,6 +155,9 @@ class ResourceController extends Controller
         $cfg = $this->cfg($resource);
         abort_if(($cfg['can_create'] ?? true) === false, 404);
         $model = $this->modelClass($cfg);
+        if ($request->user()->isEditor() && $resource === 'posts') {
+            $request->merge(['author_id' => $request->user()->id]);
+        }
 
         $this->applyMenuLocation($request, $cfg);
         $data = $this->menuAttributes($this->payload($request, $cfg, null), $cfg);
@@ -161,11 +167,14 @@ class ResourceController extends Controller
         return redirect()->route('admin.resource.index', $resource)->with('success', $cfg['singular'].' created.');
     }
 
-    public function edit(string $resource, int $id)
+    public function edit(Request $request, string $resource, int $id)
     {
         $cfg = $this->cfg($resource);
         abort_if(($cfg['can_edit'] ?? true) === false, 404);
         $item = $this->findItem($cfg, $id);
+        if ($request->user()->isEditor() && ($resource !== 'posts' || (int) $item->author_id !== (int) $request->user()->id)) {
+            abort(403);
+        }
 
         return view('admin.resource.form', ['resource' => $resource, 'cfg' => $cfg, 'item' => $item, 'options' => $this->options($cfg, $item)]);
     }
@@ -175,6 +184,12 @@ class ResourceController extends Controller
         $cfg = $this->cfg($resource);
         abort_if(($cfg['can_edit'] ?? true) === false, 404);
         $item = $this->findItem($cfg, $id);
+        if ($request->user()->isEditor() && ($resource !== 'posts' || (int) $item->author_id !== (int) $request->user()->id)) {
+            abort(403);
+        }
+        if ($request->user()->isEditor() && $resource === 'posts') {
+            $request->merge(['author_id' => $request->user()->id]);
+        }
         $this->applyMenuLocation($request, $cfg);
 
         $item->update($this->menuAttributes($this->payload($request, $cfg, $item), $cfg));
@@ -183,10 +198,13 @@ class ResourceController extends Controller
         return redirect()->route('admin.resource.index', $resource)->with('success', $cfg['singular'].' updated.');
     }
 
-    public function destroy(string $resource, int $id)
+    public function destroy(Request $request, string $resource, int $id)
     {
         $cfg = $this->cfg($resource);
         $item = $this->findItem($cfg, $id);
+        if ($request->user()->isEditor() && ($resource !== 'posts' || (int) $item->author_id !== (int) $request->user()->id)) {
+            abort(403);
+        }
 
         if (isset($item->image) && $item->image && ! str_starts_with($item->image, 'http')) {
             Storage::disk('public')->delete($item->image);
@@ -233,6 +251,12 @@ class ResourceController extends Controller
         $rules = [];
         foreach ($cfg['fields'] as $f) {
             $rule = $f['rules'] ?? 'nullable';
+            if ($cfg['model'] === 'User' && $f['name'] === 'password') {
+                $rule = $item ? 'nullable|string|min:8' : 'required|string|min:8';
+            }
+            if ($cfg['model'] === 'User' && $f['name'] === 'email' && $item) {
+                $rule = ['required', 'email', Rule::unique('users', 'email')->ignore($item->id)];
+            }
             if ($f['type'] === 'faq_list') {
                 $rules['faqs'] = 'nullable|array|max:30';
                 $rules['faqs.*.question'] = 'nullable|string|max:255';
@@ -430,7 +454,9 @@ class ResourceController extends Controller
                         ->filter(fn ($faq) => $faq['question'] !== '' && $faq['answer'] !== '')
                         ->values()
                         ->all();
-                    $data[$name] = $faqs ? json_encode($faqs, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null;
+                    $data[$name] = $cfg['model'] === 'Page'
+                        ? ($faqs ?: null)
+                        : ($faqs ? json_encode($faqs, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null);
                     break;
                 case 'multi_select':
                     break;
@@ -440,6 +466,16 @@ class ResourceController extends Controller
                         $val = RichText::sanitize($val);
                     }
                     $data[$name] = ($val === '' || $val === null) ? (($f['type'] === 'number' && $name === 'sort_order') ? 0 : null) : $val;
+            }
+        }
+        if ($cfg['model'] === 'User') {
+            if (empty($data['password']) && $item) {
+                unset($data['password']);
+            }
+            if (($data['role'] ?? null) === 'superadmin') {
+                $data['is_admin'] = true;
+            } elseif (($data['role'] ?? null) === 'editor') {
+                $data['is_admin'] = false;
             }
         }
 
@@ -469,6 +505,12 @@ class ResourceController extends Controller
         foreach ($cfg['fields'] as $f) {
             if (in_array(($f['type'] ?? ''), ['select', 'multi_select'], true) && isset($f['relation'])) {
                 [$m, $label] = $f['relation'];
+                if ($m === 'User' && request()->user()?->isEditor()) {
+                    $out[$f['name']] = $m === 'User'
+                        ? ('App\\Models\\'.$m)::whereKey(request()->user()->id)->pluck($label, 'id')->all()
+                        : [];
+                    continue;
+                }
                 if ($cfg['model'] === 'MenuItem' && $f['name'] === 'parent_id') {
                     $query = MenuItem::whereNull('parent_id')
                         ->where('location', 'header')

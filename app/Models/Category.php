@@ -11,7 +11,7 @@ class Category extends Model
 
     protected $guarded = [];
 
-    protected $casts = ['sort_order' => 'integer'];
+    protected $casts = ['sort_order' => 'integer', 'is_popular' => 'boolean'];
 
     public function yatras() { return $this->belongsToMany(Yatra::class); }
 

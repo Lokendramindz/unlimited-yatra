@@ -37,6 +37,7 @@ Route::get('/yatras/{slug}', [YatraController::class, 'show'])->name('yatras.sho
 Route::post('/yatras/{slug}/reviews', [ReviewController::class, 'storeYatra'])->middleware('throttle:5,1')->name('reviews.yatras.store');
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
+Route::get('/authors/{id}', [BlogController::class, 'author'])->name('authors.show');
 Route::get('/page/{slug}', [PageController::class, 'show'])->name('page.show');
 Route::get('/about-us', fn () => redirect()->route('page.show', 'about-us'))->name('about');
 Route::get('/our-guides', [PageController::class, 'guides'])->name('guides');

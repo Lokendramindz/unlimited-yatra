@@ -73,7 +73,17 @@
                 @php $val = data_get($item, $c[0]); $type = $c[2] ?? 'text'; @endphp
                 <td class="p-3">
                     @if ($type === 'image')
-                        <img src="{{ $item->image_url }}" class="w-14 h-10 object-cover rounded" alt="">
+                        @php
+                            $imagePath = $val;
+                            $imageUrl = $imagePath
+                                ? (str_starts_with($imagePath, 'http') ? $imagePath : \Illuminate\Support\Facades\Storage::url($imagePath))
+                                : null;
+                        @endphp
+                        @if ($imageUrl)
+                            <img src="{{ $imageUrl }}" class="w-14 h-10 object-cover rounded" alt="">
+                        @else
+                            <span class="text-slate-300">—</span>
+                        @endif
                     @elseif ($type === 'bool')
                         <span class="px-2 py-1 rounded text-xs {{ $val ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500' }}">{{ $val ? 'Yes' : 'No' }}</span>
                     @else

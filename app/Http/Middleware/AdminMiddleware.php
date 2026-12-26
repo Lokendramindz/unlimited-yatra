@@ -9,8 +9,12 @@ class AdminMiddleware
 {
     public function handle(Request $request, Closure $next)
     {
-        if (! $request->user() || ! $request->user()->is_admin) {
+        $user = $request->user();
+        if (! $user || (! $user->isSuperAdmin() && ! $user->isEditor())) {
             return redirect()->route('admin.login');
+        }
+        if ($user->isEditor() && $request->route('resource') && $request->route('resource') !== 'posts') {
+            abort(403, 'Editors can only access blog posts.');
         }
         return $next($request);
     }

@@ -23,6 +23,10 @@ class User extends Authenticatable
         'email',
         'password',
         'is_admin',
+        'role',
+        'avatar',
+        'cover_image',
+        'bio',
     ];
 
     /**
@@ -47,5 +51,20 @@ class User extends Authenticatable
             'password' => 'hashed',
             'is_admin' => 'boolean',
         ];
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === 'superadmin' || ($this->role !== 'editor' && $this->is_admin);
+    }
+
+    public function isEditor(): bool
+    {
+        return $this->role === 'editor';
+    }
+
+    public function posts()
+    {
+        return $this->hasMany(Post::class, 'author_id');
     }
 }

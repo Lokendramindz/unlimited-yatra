@@ -2,6 +2,20 @@
 @section('title', $page->title.' - '.($site['site_name'] ?? 'Unlimited Yatra'))
 @section('description', \Illuminate\Support\Str::limit(strip_tags($page->subtitle ?: $page->content), 160, ''))
 @section('image', $page->image ? $page->image_url : '')
+@php
+    $pageFaqSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'FAQPage',
+        'mainEntity' => collect($page->faq_list)->map(fn ($faq) => [
+            '@type' => 'Question',
+            'name' => $faq['question'],
+            'acceptedAnswer' => ['@type' => 'Answer', 'text' => strip_tags(\App\Support\RichText::sanitize($faq['answer']))],
+        ])->values()->all(),
+    ];
+@endphp
+@push('head')
+@if ($page->faq_list)<script type="application/ld+json">@json($pageFaqSchema)</script>@endif
+@endpush
 @section('content')
 @include('partials.page-hero', ['heroTitle' => $page->title, 'heroSub' => $page->subtitle, 'heroImage' => $page->image ? $page->image_url : null, 'crumbs' => [$page->title => null]])
 

@@ -187,6 +187,16 @@
                     <img src="{{ $post->image_url }}" alt="{{ $post->title }}" loading="lazy" class="w-full aspect-[16/10] object-cover">
                     <div class="p-5">
                         <p class="text-xs text-gray-400">{{ optional($post->published_at)->format('d M Y') }}</p>
+                        @if ($post->author)
+                            <a href="{{ route('authors.show', $post->author->id) }}" class="mt-2 flex items-center gap-2 text-sm font-medium text-slate-700 hover:text-saffron-600">
+                                @if ($post->author->avatar)
+                                    <img src="{{ str_starts_with($post->author->avatar, 'http') ? $post->author->avatar : \Illuminate\Support\Facades\Storage::url($post->author->avatar) }}" alt="" class="h-7 w-7 rounded-full object-cover">
+                                @else
+                                    <span class="flex h-7 w-7 items-center justify-center rounded-full bg-saffron-100 text-xs font-bold text-saffron-700">{{ strtoupper(substr($post->author->name, 0, 1)) }}</span>
+                                @endif
+                                {{ $post->author->name }}
+                            </a>
+                        @endif
                         <h3 class="font-semibold text-lg mt-1 group-hover:text-saffron-600">{{ $post->title }}</h3>
                         <p class="text-sm text-gray-500 mt-2">{{ \App\Support\RichText::plainText($post->excerpt) }}</p>
                     </div>

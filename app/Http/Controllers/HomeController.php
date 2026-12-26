@@ -14,7 +14,7 @@ class HomeController extends Controller
             'featured' => Yatra::active()->withApprovedReviewSummary()->where('is_featured', true)->orderBy('sort_order')->limit(8)->get(),
             'special' => Yatra::active()->withApprovedReviewSummary()->where('is_special', true)->orderBy('sort_order')->limit(12)->get(),
             'guides' => Guide::where('is_active', true)->orderBy('sort_order')->get(),
-            'posts' => Post::where('is_active', true)->orderByDesc('published_at')->limit(3)->get(),
+            'posts' => Post::with('author')->where('is_active', true)->orderByDesc('published_at')->limit(3)->get(),
             'faqs' => Faq::where('is_active', true)->orderBy('sort_order')->get(),
             'features' => Feature::where('is_active', true)->orderBy('sort_order')->get(),
             'fleets' => Fleet::where('is_active', true)->orderBy('sort_order')->limit(8)->get(),

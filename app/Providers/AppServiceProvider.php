@@ -38,9 +38,38 @@ class AppServiceProvider extends ServiceProvider
                                 ->orderBy('column_order')
                                 ->orderBy('sort_order')
                                 ->get(),
+                            'searchDestinations' => collect()
+                                ->concat(
+                                    \App\Models\Category::where('is_popular', true)
+                                        ->whereNotNull('image')
+                                        ->orderBy('sort_order')
+                                        ->get()
+                                        ->map(fn ($category) => (object) [
+                                            'name' => $category->name,
+                                            'image_url' => $category->image_url,
+                                            'url' => route('yatras.index', ['category' => $category->slug]),
+                                        ])
+                                )
+                                ->concat(
+                                    \App\Models\Yatra::active()
+                                        ->where('is_featured', true)
+                                        ->orderBy('sort_order')
+                                        ->get()
+                                        ->groupBy(fn ($yatra) => trim((string) $yatra->destination))
+                                        ->map(fn ($yatras) => (object) [
+                                            'name' => trim((string) $yatras->first()->destination),
+                                            'image_url' => $yatras->first()->image_url,
+                                            'url' => route('yatras.index', ['q' => trim((string) $yatras->first()->destination)]),
+                                        ])
+                                        ->filter(fn ($destination) => $destination->name !== '')
+                                        ->values()
+                                )
+                                ->unique('name')
+                                ->take(8)
+                                ->values(),
                         ];
                     } catch (\Throwable $e) {
-                        $shared = ['site' => collect(), 'headerMenuItems' => collect(), 'footerMenuItems' => collect()];
+                        $shared = ['site' => collect(), 'headerMenuItems' => collect(), 'footerMenuItems' => collect(), 'searchDestinations' => collect()];
                     }
                 }
                 $view->with($shared);
