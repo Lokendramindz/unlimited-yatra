@@ -13,7 +13,11 @@
         'datePublished' => optional($post->published_at)->toAtomString(),
         'dateModified' => optional($post->updated_at)->toAtomString(),
         'mainEntityOfPage' => url()->current(),
-        'author' => ['@type' => 'Organization', 'name' => $site['site_name'] ?? 'Unlimited Yatra'],
+        'author' => $post->author ? [
+            '@type' => 'Person',
+            'name' => $post->author->name,
+            'image' => $post->author->avatar ? \Illuminate\Support\Facades\Storage::url($post->author->avatar) : null,
+        ] : ['@type' => 'Organization', 'name' => $site['site_name'] ?? 'Unlimited Yatra'],
     ];
 @endphp
 @push('head')
@@ -24,6 +28,20 @@
 <section class="max-w-7xl mx-auto px-4 py-14 grid lg:grid-cols-3 gap-10">
     <article class="lg:col-span-2">
         <img src="{{ $post->image_url }}" alt="{{ $post->title }}" class="w-full rounded-2xl mb-8">
+        @if ($post->author)
+            <div class="mb-8 flex items-center gap-4 rounded-2xl border border-gray-100 p-5">
+                @if ($post->author->avatar)
+                    <img src="{{ \Illuminate\Support\Facades\Storage::url($post->author->avatar) }}" alt="{{ $post->author->name }}" class="h-16 w-16 rounded-full object-cover">
+                @else
+                    <div class="flex h-16 w-16 items-center justify-center rounded-full bg-saffron-100 text-xl font-bold text-saffron-700">{{ strtoupper(substr($post->author->name, 0, 1)) }}</div>
+                @endif
+                <div>
+                    <p class="text-xs uppercase tracking-wide text-gray-500">Written by</p>
+                    <h2 class="font-semibold text-lg"><a href="{{ route('authors.show', $post->author->id) }}" class="hover:text-saffron-600">{{ $post->author->name }}</a></h2>
+                    @if ($post->author->bio)<p class="mt-1 text-sm text-gray-600">{{ $post->author->bio }}</p>@endif
+                </div>
+            </div>
+        @endif
         <div class="prose max-w-none leading-relaxed text-gray-700">{!! \App\Support\RichText::sanitize($post->body) !!}</div>
         <div class="mt-8 flex gap-3 text-sm">
             <a target="_blank" rel="noopener" class="site-btn site-btn-whatsapp text-sm" href="https://wa.me/?text={{ urlencode($post->title.' '.url()->current()) }}">Share on WhatsApp</a>

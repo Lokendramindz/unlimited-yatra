@@ -11,4 +11,9 @@ class Post extends Model
 
     protected $guarded = [];
     protected $casts = ['is_active' => 'boolean', 'published_at' => 'datetime'];
+
+    public function author()
+    {
+        return $this->belongsTo(User::class, 'author_id');
+    }
 }

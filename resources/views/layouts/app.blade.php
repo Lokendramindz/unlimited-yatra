@@ -162,11 +162,19 @@
                     <a href="{{ $menuItem->url }}" class="transition hover:text-saffron-600">{{ $menuItem->label }}</a>
                 @endif
             @endforeach
+            <button type="button" data-open-header-search class="inline-flex h-10 w-10 items-center justify-center rounded-full text-maroon-800 hover:bg-gray-100" aria-label="Open search">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3" stroke="currentColor" stroke-width="1.8"/><path d="m15.5 15.5 4.2 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </button>
             <a href="{{ $site['header_cta_link'] ?? route('contact') }}" class="site-btn site-btn-primary text-xs">
                 <span aria-hidden="true">✣</span> {{ $site['header_cta_text'] ?? 'Plan your yatra' }}
             </a>
         </nav>
-        <button type="button" class="inline-flex h-10 w-10 items-center justify-center border border-gray-200 text-2xl text-maroon-800 lg:hidden" @click="open = !open" :aria-expanded="open" aria-label="Toggle navigation">☰</button>
+        <div class="flex items-center gap-2 lg:hidden">
+            <button type="button" data-open-header-search class="inline-flex h-10 w-10 items-center justify-center border border-gray-200 text-maroon-800" aria-label="Open search">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3" stroke="currentColor" stroke-width="1.8"/><path d="m15.5 15.5 4.2 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </button>
+            <button type="button" class="inline-flex h-10 w-10 items-center justify-center border border-gray-200 text-2xl text-maroon-800" @click="open = !open" :aria-expanded="open" aria-label="Toggle navigation">☰</button>
+        </div>
     </div>
     <nav class="border-t border-gray-100 bg-white px-4 py-4 text-sm lg:hidden" x-show="open" x-cloak style="display:none">
         <div class="mx-auto max-w-7xl space-y-1">
@@ -180,6 +188,53 @@
         </div>
     </nav>
 </header>
+
+<div id="header-search-overlay" class="fixed inset-0 z-[70] hidden overflow-y-auto bg-[#102f3b]/95 px-4 py-10 text-white">
+    <div class="mx-auto max-w-5xl">
+        <div class="flex justify-end">
+            <button type="button" data-close-header-search class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/30 text-2xl" aria-label="Close search">×</button>
+        </div>
+        <form action="{{ route('yatras.index') }}" method="GET" class="mt-5 flex overflow-hidden rounded-xl bg-white">
+            <label for="header-search" class="sr-only">Search yatras or destinations</label>
+            <input id="header-search" type="search" name="q" autofocus placeholder="Search yatras or destinations" class="min-w-0 flex-1 px-5 py-4 text-gray-800 focus:outline-none">
+            <button type="submit" class="site-btn site-btn-primary rounded-none px-6">Search</button>
+        </form>
+        <div class="mt-10">
+            <h2 class="font-display text-2xl">Popular destinations</h2>
+            <div class="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                @foreach ($searchDestinations as $destination)
+                    <a href="{{ $destination->url }}" class="group relative overflow-hidden rounded-xl aspect-[4/3]">
+                        <img src="{{ $destination->image_url }}" alt="{{ $destination->name }}" class="h-full w-full object-cover transition duration-300 group-hover:scale-105">
+                        <span class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-3 pb-3 pt-8 font-semibold">{{ $destination->name }}</span>
+                    </a>
+                @endforeach
+            </div>
+        </div>
+    </div>
+</div>
+
+@push('scripts')
+<script>
+    (() => {
+        const overlay = document.getElementById('header-search-overlay');
+        if (!overlay) return;
+        const open = () => {
+            overlay.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+            window.setTimeout(() => overlay.querySelector('#header-search')?.focus(), 0);
+        };
+        const close = () => {
+            overlay.classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        };
+        document.querySelectorAll('[data-open-header-search]').forEach((button) => button.addEventListener('click', open));
+        overlay.querySelector('[data-close-header-search]')?.addEventListener('click', close);
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !overlay.classList.contains('hidden')) close();
+        });
+    })();
+</script>
+@endpush
 
 @if (session('success'))
     <div class="bg-green-600 text-white text-center py-3 text-sm">{{ session('success') }}</div>

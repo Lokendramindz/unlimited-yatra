@@ -79,7 +79,7 @@ return [
         'categories' => [
             'model' => 'Category', 'label' => 'Categories', 'singular' => 'Category', 'icon' => '🗂️',
             'order' => ['sort_order', 'asc'],
-            'columns' => [['image', 'Image', 'image'], ['name', 'Name'], ['type', 'Type'], ['region', 'Region']],
+            'columns' => [['image', 'Image', 'image'], ['name', 'Name'], ['type', 'Type'], ['region', 'Region'], ['is_popular', 'Popular', 'bool']],
             'fields' => [
                 ['name' => 'name', 'label' => 'Name', 'type' => 'text', 'rules' => 'required|max:255'],
                 ['name' => 'slug', 'label' => 'Slug (auto if empty)', 'type' => 'text', 'rules' => 'nullable|max:255'],
@@ -87,6 +87,7 @@ return [
                 ['name' => 'region', 'label' => 'Region (Domestic only)', 'type' => 'select', 'options' => ['east' => 'East India', 'west' => 'West India', 'north' => 'North India', 'south' => 'South India'], 'nullable' => true, 'rules' => 'nullable|in:east,west,north,south'],
                 ['name' => 'image', 'label' => 'Image', 'type' => 'image'],
                 ['name' => 'description', 'label' => 'Description', 'type' => 'richtext'],
+                ['name' => 'is_popular', 'label' => 'Show in Popular destinations', 'type' => 'checkbox'],
                 $sort,
             ],
         ],
@@ -123,15 +124,32 @@ return [
         'posts' => [
             'model' => 'Post', 'label' => 'News & Blogs', 'singular' => 'Post', 'icon' => '📰',
             'order' => ['published_at', 'desc'],
-            'columns' => [['image', 'Image', 'image'], ['title', 'Title'], ['published_at', 'Published'], ['is_active', 'Active', 'bool']],
+            'columns' => [['image', 'Image', 'image'], ['title', 'Title'], ['author.name', 'Author'], ['published_at', 'Published'], ['is_active', 'Active', 'bool']],
             'fields' => [
                 ['name' => 'title', 'label' => 'Title', 'type' => 'text', 'rules' => 'required|max:255'],
                 ['name' => 'slug', 'label' => 'Slug (auto if empty)', 'type' => 'text', 'rules' => 'nullable|max:255'],
                 ['name' => 'image', 'label' => 'Cover image', 'type' => 'image'],
                 ['name' => 'excerpt', 'label' => 'Excerpt', 'type' => 'richtext', 'rules' => 'nullable|max:500'],
                 ['name' => 'body', 'label' => 'Content (HTML allowed)', 'type' => 'richtext'],
+                ['name' => 'author_id', 'label' => 'Author', 'type' => 'select', 'relation' => ['User', 'name'], 'rules' => 'nullable|integer|exists:users,id'],
                 ['name' => 'published_at', 'label' => 'Publish date', 'type' => 'date', 'rules' => 'nullable|date'],
                 $active,
+            ],
+        ],
+
+        'users' => [
+            'model' => 'User', 'label' => 'Users & Authors', 'singular' => 'User', 'icon' => '👤',
+            'order' => ['name', 'asc'],
+            'columns' => [['avatar', 'Profile', 'image'], ['name', 'Name'], ['email', 'Email'], ['role', 'Role']],
+            'fields' => [
+                ['name' => 'name', 'label' => 'Name', 'type' => 'text', 'rules' => 'required|max:255'],
+                ['name' => 'email', 'label' => 'Email', 'type' => 'email', 'rules' => 'required|email|unique:users,email'],
+                ['name' => 'password', 'label' => 'Password', 'type' => 'password', 'rules' => 'nullable|string|min:8'],
+                ['name' => 'avatar', 'label' => 'Profile image', 'type' => 'image'],
+                ['name' => 'cover_image', 'label' => 'Author cover image', 'type' => 'image'],
+                ['name' => 'role', 'label' => 'Role', 'type' => 'select', 'options' => ['superadmin' => 'Superadmin', 'editor' => 'Editor'], 'rules' => 'required|in:superadmin,editor'],
+                ['name' => 'bio', 'label' => 'Author bio', 'type' => 'richtext', 'rules' => 'nullable|max:5000'],
+                ['name' => 'is_admin', 'label' => 'Admin access', 'type' => 'checkbox'],
             ],
         ],
 
@@ -208,6 +226,7 @@ return [
                 ['name' => 'subtitle', 'label' => 'Subtitle (under heading)', 'type' => 'text', 'rules' => 'nullable|max:255'],
                 ['name' => 'image', 'label' => 'Banner image', 'type' => 'image'],
                 ['name' => 'content', 'label' => 'Content (HTML allowed)', 'type' => 'richtext'],
+                ['name' => 'faqs', 'label' => 'Page FAQs', 'type' => 'faq_list'],
                 $active,
             ],
         ],

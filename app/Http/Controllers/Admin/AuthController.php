@@ -12,7 +12,8 @@ class AuthController extends Controller
 {
     public function showLogin()
     {
-        return auth()->check() && auth()->user()->is_admin
+        $user = auth()->user();
+        return auth()->check() && ($user->isSuperAdmin() || $user->isEditor())
             ? redirect()->route('admin.dashboard')
             : view('admin.login');
     }
@@ -21,11 +22,13 @@ class AuthController extends Controller
     {
         $cred = $request->validate(['email' => 'required|email', 'password' => 'required']);
 
-        if (Auth::attempt($cred + ['is_admin' => true], $request->boolean('remember'))) {
+        if (Auth::attempt($cred, $request->boolean('remember'))
+            && (Auth::user()->isSuperAdmin() || Auth::user()->isEditor())) {
             $request->session()->regenerate();
             return redirect()->intended(route('admin.dashboard'));
         }
 
+        Auth::logout();
         return back()->withErrors(['email' => 'Invalid credentials.'])->onlyInput('email');
     }
 

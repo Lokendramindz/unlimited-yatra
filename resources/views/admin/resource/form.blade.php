@@ -203,9 +203,14 @@
                         <p class="mt-1 text-xs text-gray-500">Selected categories are shown with checked boxes.</p>
                         @break
                     @case('image')
-                        @if ($editing && $item->$name)<img src="{{ $item->image_url }}" class="h-24 rounded mb-2" alt="">@endif
+                        @if ($editing && $item->$name)
+                            <img src="{{ str_starts_with($item->$name, 'http') ? $item->$name : \Illuminate\Support\Facades\Storage::url($item->$name) }}" class="h-24 rounded mb-2 object-cover" alt="">
+                        @endif
                         <input type="file" name="{{ $name }}" accept="image/*" class="w-full border rounded-lg px-3 py-2 bg-gray-50">
                         <p class="text-xs text-gray-400 mt-1">JPG / PNG / WebP, max 5 MB. Use sharp, high-quality photos.</p>
+                        @break
+                    @case('password')
+                        <input type="password" name="{{ $name }}" value="" autocomplete="new-password" placeholder="{{ $editing ? 'Leave blank to keep current password' : '' }}" class="w-full border rounded-lg px-3 py-2">
                         @break
                     @case('images')
                         @if ($editing && !empty($item->$name))
