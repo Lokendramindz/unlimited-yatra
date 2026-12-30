@@ -31,12 +31,25 @@ class ReviewController extends Controller
         }
 
         $data = $request->validate([
-            'reviewer_name' => 'required|string|max:120',
-            'email' => 'required|email|max:150',
+            'reviewer_name' => ['required', 'string', 'min:2', 'max:120', 'regex:/^[\p{L}\p{M}][\p{L}\p{M} .\'-]*$/u'],
+            'email' => 'required|email:rfc|max:150',
             'title' => 'nullable|string|max:160',
             'rating' => 'required|integer|between:1,5',
             'body' => 'required|string|min:10|max:3000',
+        ], [
+            'reviewer_name.required' => 'Please enter your name.',
+            'reviewer_name.min' => 'Name must contain at least 2 characters.',
+            'reviewer_name.regex' => 'Please enter a valid name using letters only.',
+            'email.required' => 'Please enter your email address.',
+            'email.email' => 'Please enter a valid email address.',
+            'rating.required' => 'Please choose a rating.',
+            'rating.between' => 'Rating must be between 1 and 5.',
+            'body.required' => 'Please write your review.',
+            'body.min' => 'Review must contain at least 10 characters.',
+            'body.max' => 'Review cannot exceed 3000 characters.',
         ]);
+        $data['reviewer_name'] = trim(preg_replace('/\s+/u', ' ', $data['reviewer_name']));
+        $data['email'] = strtolower(trim($data['email']));
 
         Review::create($data + $subject);
         $this->mailer->send(
@@ -54,6 +67,11 @@ class ReviewController extends Controller
             'Thank you for sharing your experience. Your review is awaiting approval before it appears on the site.',
         );
 
-        return back()->with('review_submitted', 'Thank you. Your review has been sent for approval.');
+        $message = 'Thank you. Your review has been sent for approval.';
+        if ($request->expectsJson()) {
+            return response()->json(['success' => true, 'message' => $message]);
+        }
+
+        return back()->with('review_submitted', $message);
     }
 }

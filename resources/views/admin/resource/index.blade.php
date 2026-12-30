@@ -9,8 +9,8 @@
     @endif
 </div>
 <form method="GET" action="{{ route('admin.resource.index', $resource) }}" class="mb-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
-    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-7 lg:items-end">
-        <div class="{{ $resource === 'yatras' ? 'lg:col-span-2' : 'sm:col-span-2 lg:col-span-6' }}">
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 {{ $resource === 'yatras' ? 'lg:grid-cols-7' : ($resource === 'enquiries' ? 'lg:grid-cols-6' : 'lg:grid-cols-7') }} lg:items-end">
+        <div class="{{ $resource === 'yatras' ? 'lg:col-span-2' : ($resource === 'enquiries' ? 'sm:col-span-2 lg:col-span-3' : 'sm:col-span-2 lg:col-span-6') }}">
             <label for="listing-search" class="mb-1.5 block text-sm font-medium text-slate-700">Search {{ strtolower($cfg['label']) }}</label>
             <div class="relative">
                 <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 20 20" fill="none" aria-hidden="true">
@@ -55,6 +55,26 @@
             </select>
         </div>
         @endif
+        @if ($resource === 'enquiries')
+        <div>
+            <label for="filter-enquiry-status" class="mb-1.5 block text-sm font-medium text-slate-700">Status</label>
+            <select id="filter-enquiry-status" name="status" class="h-11 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-100">
+                <option value="">All statuses</option>
+                @foreach (['new' => 'New', 'contacted' => 'Contacted', 'converted' => 'Converted', 'closed' => 'Closed'] as $value => $label)
+                    <option value="{{ $value }}" @selected(request('status') === $value)>{{ $label }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div>
+            <label for="filter-enquiry-form" class="mb-1.5 block text-sm font-medium text-slate-700">Form</label>
+            <select id="filter-enquiry-form" name="form" class="h-11 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-100">
+                <option value="">All forms</option>
+                @foreach ($filterForms as $formName)
+                    <option value="{{ $formName }}" @selected(request('form') === $formName)>{{ $formName }}</option>
+                @endforeach
+            </select>
+        </div>
+        @endif
         <div class="flex h-11 gap-2 {{ $resource === 'yatras' ? '' : 'sm:col-span-2 lg:col-span-1' }}">
             <button type="submit" class="flex-1 rounded-lg bg-orange-600 px-4 text-sm font-medium text-white transition hover:bg-orange-700">Search</button>
             <a href="{{ route('admin.resource.index', $resource) }}" class="inline-flex items-center justify-center rounded-lg border border-slate-300 px-4 text-sm font-medium text-slate-700 transition hover:bg-slate-50">Clear</a>
@@ -62,16 +82,16 @@
     </div>
 </form>
 <div class="bg-white rounded-xl shadow overflow-x-auto">
-<table class="w-full text-sm">
+<table class="{{ $resource === 'enquiries' ? 'min-w-[1600px]' : 'w-full' }} text-sm">
     <thead class="bg-gray-50 text-left text-gray-500">
-        <tr>@foreach ($cfg['columns'] as $c)<th class="p-3">{{ $c[1] }}</th>@endforeach<th class="p-3 text-right">Actions</th></tr>
+        <tr>@foreach ($cfg['columns'] as $c)<th class="{{ $resource === 'enquiries' ? 'px-2 py-3' : 'p-3' }} whitespace-nowrap">{{ $c[1] }}</th>@endforeach<th class="{{ $resource === 'enquiries' ? 'px-2 py-3' : 'p-3' }} text-right whitespace-nowrap">Actions</th></tr>
     </thead>
     <tbody>
     @forelse ($items as $item)
         <tr class="border-t hover:bg-gray-50">
             @foreach ($cfg['columns'] as $c)
                 @php $val = data_get($item, $c[0]); $type = $c[2] ?? 'text'; @endphp
-                <td class="p-3">
+                <td class="{{ $resource === 'enquiries' ? 'max-w-[180px] px-2 py-2 align-top' : 'p-3' }}">
                     @if ($type === 'image')
                         @php
                             $imagePath = $val;
@@ -86,8 +106,24 @@
                         @endif
                     @elseif ($type === 'bool')
                         <span class="px-2 py-1 rounded text-xs {{ $val ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500' }}">{{ $val ? 'Yes' : 'No' }}</span>
+                    @elseif ($c[0] === 'status')
+                        @php
+                            $statusClasses = [
+                                'new' => 'bg-blue-100 text-blue-700',
+                                'contacted' => 'bg-amber-100 text-amber-700',
+                                'converted' => 'bg-green-100 text-green-700',
+                                'closed' => 'bg-slate-200 text-slate-700',
+                            ];
+                        @endphp
+                        <span class="inline-flex whitespace-nowrap rounded-full px-2 py-1 text-xs font-medium {{ $statusClasses[$val] ?? 'bg-slate-100 text-slate-600' }}">{{ ucfirst((string) $val) }}</span>
                     @else
-                        {{ $val instanceof \Carbon\Carbon ? $val->format('d M Y') : \Illuminate\Support\Str::limit((string) $val, 60) }}
+                        @if ($val instanceof \Carbon\Carbon)
+                            {{ $val->format('d M Y') }}
+                        @elseif (is_string($val) && strlen($val) > 24)
+                            <span title="{{ $val }}" class="block break-words">{{ \Illuminate\Support\Str::limit($val, 24) }}</span>
+                        @else
+                            {{ $val === null || $val === '' ? '—' : $val }}
+                        @endif
                     @endif
                 </td>
             @endforeach

@@ -67,6 +67,7 @@
         .site-btn { display:inline-flex; min-height:44px; align-items:center; justify-content:center; gap:.5rem; padding:0 1.25rem; border:1px solid transparent; border-radius:6px; font-size:.875rem; font-weight:600; line-height:1.25; text-align:center; transition:background-color .18s ease,border-color .18s ease,color .18s ease; cursor:pointer; }
         .hero-search-button { height:48px; min-height:48px; padding:0 1rem; border-radius:10px; }
         .site-btn:focus-visible { outline:3px solid rgba(23,61,77,.28); outline-offset:2px; }
+        [aria-invalid="true"] { border-color:#dc2626 !important; box-shadow:0 0 0 2px rgba(220,38,38,.12); }
         .site-btn-primary { background:#f05264; border-color:#f05264; color:#fff; }
         .site-btn-primary:hover { background:#d83d50; border-color:#d83d50; }
         .site-btn-secondary { background:#fff; border-color:#173d4d; color:#173d4d; }
@@ -252,11 +253,16 @@
         </div>
         <form action="{{ route('subscribe') }}" method="POST" class="flex w-full max-w-md rounded-md bg-white p-1 shadow-lg md:w-auto">
             @csrf
+            <input type="hidden" name="source_form" value="Footer newsletter form">
             <input type="email" name="email" required placeholder="Your email address" class="min-w-0 flex-1 rounded-l px-4 py-3 text-gray-800 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[#f05264] md:w-72">
             <button class="site-btn site-btn-primary site-btn-subscribe">Subscribe</button>
         </form>
     </div>
-    @error('email')<p class="mx-auto max-w-7xl px-4 pb-4 text-sm text-rose-200">{{ $message }}</p>@enderror
+    @if ($errors->has('email'))
+        <div class="mx-auto max-w-7xl px-4 pb-4" data-validation-summary>
+            <p class="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{{ $errors->first('email') }}</p>
+        </div>
+    @endif
 </section>
 
 {{-- Footer --}}
@@ -346,11 +352,18 @@
                 <p class="mb-7 inline-flex rounded-full bg-[#173d4d] px-4 py-2 text-xs font-bold uppercase tracking-wide text-white shadow-md">Personalized consultation</p>
                 <h2 id="site-intent-popup-title" class="pr-2 font-display text-[2.5rem] leading-[1.05] text-maroon-800">{{ $site['popup_title'] ?? 'Get your dream trip planned by experts' }}</h2>
                 <div class="prose prose-sm mt-6 max-w-none text-gray-600 sm:text-base">{!! \App\Support\RichText::sanitize($site['popup_message'] ?? 'Receive a personalized travel itinerary and a consultation with our travel advisors.') !!}</div>
-                <form id="site-intent-popup-form" action="{{ route('subscribe') }}" method="POST" class="mt-6 space-y-5">
+                <form id="site-intent-popup-form" action="{{ route('subscribe') }}" method="POST" class="mt-6 space-y-5" data-ajax-form data-ajax-popup>
                     @csrf
+                    <input type="hidden" name="source_form" value="Entry/exit popup newsletter form">
+                    @if ($errors->any())
+                        <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert" data-validation-summary>
+                            <p class="font-semibold">Please correct the following:</p>
+                            <ul class="mt-1 list-disc pl-5">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
+                        </div>
+                    @endif
                     <div>
                         <label for="site-intent-popup-name" class="sr-only">Your full name</label>
-                        <input id="site-intent-popup-name" type="text" name="name" required maxlength="120" autocomplete="name" value="{{ old('name') }}" placeholder="Enter your full name" class="w-full rounded-2xl border border-slate-200 bg-white px-5 py-4 text-sm text-gray-800 placeholder:text-gray-400 focus:border-[#f05264] focus:outline-none focus:ring-2 focus:ring-[#f05264]/20">
+                        <input id="site-intent-popup-name" type="text" name="name" required minlength="2" maxlength="120" autocomplete="name" value="{{ old('name') }}" placeholder="Enter your full name" class="w-full rounded-2xl border border-slate-200 bg-white px-5 py-4 text-sm text-gray-800 placeholder:text-gray-400 focus:border-[#f05264] focus:outline-none focus:ring-2 focus:ring-[#f05264]/20">
                         @error('name')<p class="mt-1 text-xs text-red-700">{{ $message }}</p>@enderror
                     </div>
                     <div>
@@ -359,15 +372,10 @@
                         @error('email')<p class="mt-1 text-xs text-red-700">{{ $message }}</p>@enderror
                     </div>
                     <div>
-                        <div class="flex overflow-hidden rounded-2xl border border-slate-200 bg-white focus-within:border-[#f05264] focus-within:ring-2 focus-within:ring-[#f05264]/20">
-                            <span aria-label="India country calling code" class="inline-flex shrink-0 items-center gap-1 border-r border-gray-200 px-3 text-sm text-gray-700">
-                                <svg class="h-4 w-6 shrink-0 rounded-sm" viewBox="0 0 24 16" aria-hidden="true">
-                                    <path fill="#FF9933" d="M0 0h24v5.34H0z"/><path fill="#fff" d="M0 5.33h24v5.34H0z"/><path fill="#138808" d="M0 10.66h24V16H0z"/><circle cx="12" cy="8" r="2" fill="none" stroke="#000080" stroke-width=".6"/>
-                                </svg>
-                                +91
-                            </span>
+                        <div class="relative z-20 flex rounded-2xl border border-slate-200 bg-white focus-within:border-[#f05264] focus-within:ring-2 focus-within:ring-[#f05264]/20">
+                            @include('partials.phone-country-select', ['phoneSelectId' => 'site-intent-popup-country-code', 'phoneSelectClass' => 'shrink-0 border-0 border-r border-slate-200 bg-slate-50 px-2 text-sm text-slate-700 outline-none'])
                             <label for="site-intent-popup-phone" class="sr-only">Your phone number</label>
-                            <input id="site-intent-popup-phone" type="tel" name="phone" required maxlength="30" autocomplete="tel-national" value="{{ old('phone') }}" placeholder="Enter your phone number" class="min-w-0 flex-1 px-3 py-4 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none">
+                            <input id="site-intent-popup-phone" type="tel" name="phone" required minlength="7" maxlength="30" inputmode="numeric" autocomplete="tel-national" value="{{ old('phone') }}" placeholder="Enter your phone number" class="min-w-0 flex-1 px-3 py-4 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none">
                         </div>
                         @error('phone')<p class="mt-1 text-xs text-red-700">{{ $message }}</p>@enderror
                     </div>
@@ -387,6 +395,294 @@
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
 @stack('scripts')
 <script>
+    (() => {
+        const timeZoneCountryMap = {
+            'Asia/Kolkata': 'IN', 'Asia/Calcutta': 'IN', 'Asia/Kathmandu': 'NP',
+            'Asia/Dubai': 'AE', 'Asia/Riyadh': 'SA', 'Asia/Doha': 'QA',
+            'Asia/Muscat': 'OM', 'Asia/Kuwait': 'KW', 'Asia/Bahrain': 'BH',
+            'Asia/Dhaka': 'BD', 'Asia/Colombo': 'LK', 'Asia/Kuala_Lumpur': 'MY',
+            'Asia/Singapore': 'SG', 'Asia/Bangkok': 'TH', 'Asia/Jakarta': 'ID',
+            'Asia/Manila': 'PH', 'Asia/Ho_Chi_Minh': 'VN', 'Asia/Tokyo': 'JP',
+            'Asia/Seoul': 'KR', 'Asia/Shanghai': 'CN', 'Asia/Hong_Kong': 'CN',
+            'America/New_York': 'US', 'America/Chicago': 'US', 'America/Denver': 'US',
+            'America/Los_Angeles': 'US', 'America/Phoenix': 'US', 'America/Toronto': 'CA',
+            'America/Vancouver': 'CA', 'Europe/London': 'GB', 'Europe/Paris': 'FR',
+            'Europe/Berlin': 'DE', 'Europe/Rome': 'IT', 'Europe/Madrid': 'ES',
+            'Europe/Amsterdam': 'NL', 'Europe/Zurich': 'CH', 'Africa/Johannesburg': 'ZA',
+            'Australia/Sydney': 'AU', 'Australia/Melbourne': 'AU', 'Pacific/Auckland': 'NZ'
+        };
+
+        const setPickerValue = (picker, option) => {
+            if (!option) return;
+            picker.querySelector('input[name="country_code"]').value = option.dataset.dialCode;
+            const flagImage = option.querySelector('img');
+            if (flagImage) picker.querySelector('[data-phone-flag]').src = flagImage.src;
+            picker.querySelector('[data-phone-code]').textContent = '+' + option.dataset.dialCode;
+            picker.querySelector('[data-phone-menu]').classList.add('hidden');
+            picker.querySelector('[data-phone-menu]').style.display = 'none';
+            picker.querySelector('[data-phone-country-button]').setAttribute('aria-expanded', 'false');
+        };
+
+        document.querySelectorAll('[data-phone-country-picker]').forEach((picker) => {
+            const button = picker.querySelector('[data-phone-country-button]');
+            const menu = picker.querySelector('[data-phone-menu]');
+
+            button.addEventListener('click', (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                const isOpen = menu.style.display === 'block';
+                document.querySelectorAll('[data-phone-menu]').forEach((otherMenu) => {
+                    otherMenu.classList.add('hidden');
+                    otherMenu.style.display = 'none';
+                });
+                document.querySelectorAll('[data-phone-country-button]').forEach((otherButton) => otherButton.setAttribute('aria-expanded', 'false'));
+                if (isOpen) {
+                    menu.classList.add('hidden');
+                    menu.style.display = 'none';
+                    button.setAttribute('aria-expanded', 'false');
+                } else {
+                    menu.classList.remove('hidden');
+                    menu.style.display = 'block';
+                    button.setAttribute('aria-expanded', 'true');
+                }
+            });
+
+            menu.querySelectorAll('[role="option"]').forEach((option) => {
+                option.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    setPickerValue(picker, option);
+                });
+            });
+
+            const searchInput = menu.querySelector('[data-country-search]');
+            searchInput?.addEventListener('click', (event) => event.stopPropagation());
+            searchInput?.addEventListener('mousedown', (event) => event.stopPropagation());
+            searchInput?.addEventListener('input', () => {
+                const term = searchInput.value.trim().toLowerCase();
+                menu.querySelectorAll('[role="option"]').forEach((option) => {
+                    const text = option.textContent.toLowerCase();
+                    option.style.display = !term || text.includes(term) ? '' : 'none';
+                });
+            });
+            if (picker.dataset.preserveSelection !== 'true') {
+                const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+                let country = timeZoneCountryMap[timeZone] || '';
+
+                if (!country) {
+                    const locales = navigator.languages?.length ? navigator.languages : [navigator.language];
+                    for (const locale of locales) {
+                        try {
+                            country = Intl.Locale ? new Intl.Locale(locale).region : '';
+                        } catch (error) {}
+                        if (!country) {
+                            country = (String(locale).match(/[-_]([A-Z]{2})(?:[-_]|$)/i)?.[1] || '').toUpperCase();
+                        }
+                        if (country) break;
+                    }
+                }
+
+                const option = menu.querySelector(`[data-country="${country || 'IN'}"]`)
+                    || menu.querySelector('[data-country="IN"]');
+                setPickerValue(picker, option);
+            } else {
+                const hiddenCode = picker.querySelector('input[name="country_code"]').value;
+                const option = menu.querySelector(`[data-dial-code="${hiddenCode}"]`);
+                setPickerValue(picker, option);
+            }
+        });
+
+        document.addEventListener('click', (event) => {
+            if (event.target.closest('[data-phone-country-picker]')) return;
+            document.querySelectorAll('[data-phone-country-picker]').forEach((picker) => {
+                picker.querySelector('[data-phone-menu]')?.classList.add('hidden');
+                if (picker.querySelector('[data-phone-menu]')) {
+                    picker.querySelector('[data-phone-menu]').style.display = 'none';
+                }
+                picker.querySelector('[data-phone-country-button]')?.setAttribute('aria-expanded', 'false');
+            });
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                document.querySelectorAll('[data-phone-menu]').forEach((menu) => {
+                    menu.classList.add('hidden');
+                    menu.style.display = 'none';
+                });
+            }
+        });
+    })();
+
+    window.__validationErrors = @json($errors->messages());
+</script>
+<script>
+    (() => {
+        const errorMessages = window.__validationErrors || {};
+        const errorKeys = Object.keys(errorMessages);
+        if (!errorKeys.length) return;
+
+        const key = errorKeys.find((name) => document.querySelector(`[name="${CSS.escape(name)}"]`))
+            || errorKeys[0];
+        const field = document.querySelector(`[name="${CSS.escape(key)}"]`);
+        const target = field?.closest('form')?.querySelector('[data-validation-summary]')
+            || field
+            || document.querySelector('[data-validation-summary]');
+
+        if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        if (field) {
+            window.setTimeout(() => field.focus({ preventScroll: true }), 350);
+            field.setAttribute('aria-invalid', 'true');
+        }
+
+        const popup = document.getElementById('site-intent-popup');
+        const submittedFromPopup = @json(old('source_form') === 'Entry/exit popup newsletter form');
+        if (submittedFromPopup && popup && !popup.open && typeof popup.showModal === 'function') {
+            popup.showModal();
+        }
+    })();
+
+    (() => {
+        document.querySelectorAll('[data-ajax-form]').forEach((form) => {
+            form.querySelectorAll('input, select, textarea').forEach((field) => {
+                field.addEventListener('input', () => {
+                    if (field.checkValidity()) {
+                        field.removeAttribute('aria-invalid');
+                    }
+                    if (form.querySelectorAll('[aria-invalid="true"]').length === 0) {
+                        form.querySelector('[data-validation-summary]')?.remove();
+                    }
+                });
+                field.addEventListener('change', () => {
+                    if (field.checkValidity()) {
+                        field.removeAttribute('aria-invalid');
+                    }
+                });
+            });
+
+            form.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                if (!form.checkValidity()) {
+                    form.querySelectorAll('[aria-invalid="true"]').forEach((field) => field.removeAttribute('aria-invalid'));
+                    form.querySelectorAll('input, select, textarea').forEach((field) => {
+                        if (!field.checkValidity()) field.setAttribute('aria-invalid', 'true');
+                    });
+                    form.reportValidity();
+                    return;
+                }
+
+                const submitButton = form.querySelector('[type="submit"]');
+                if (submitButton?.disabled || form.dataset.submitting === 'true') return;
+                form.dataset.submitting = 'true';
+                if (submitButton) {
+                    submitButton.disabled = true;
+                    submitButton.setAttribute('aria-busy', 'true');
+                    submitButton.dataset.originalLabel = submitButton.textContent;
+                    submitButton.innerHTML = '<span class="mr-2 inline-block h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white align-middle"></span>Sending...';
+                }
+
+                const token = form.querySelector('input[name="_token"]')?.value;
+                try {
+                    const response = await fetch(form.action, {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest',
+                            ...(token ? {'X-CSRF-TOKEN': token} : {}),
+                        },
+                        body: new FormData(form),
+                        credentials: 'same-origin',
+                    });
+                    const payload = await response.json().catch(() => ({
+                        message: 'Unable to submit the form right now. Please try again.',
+                        errors: null,
+                    }));
+
+                    if (!response.ok) {
+                        const messages = payload.errors
+                            ? Object.values(payload.errors).flat()
+                            : [payload.message || 'Please check the form and try again.'];
+                        let summary = form.querySelector('[data-validation-summary]');
+                        if (!summary) {
+                            summary = document.createElement('div');
+                            summary.setAttribute('data-validation-summary', '');
+                            summary.setAttribute('role', 'alert');
+                            summary.className = 'rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700';
+                            form.prepend(summary);
+                        }
+                        summary.innerHTML = '<p class="font-semibold">Please correct the following:</p><ul class="mt-1 list-disc pl-5">'
+                            + messages.map((message) => `<li>${message.replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]))}</li>`).join('')
+                            + '</ul>';
+                        const firstErrorKey = payload.errors ? Object.keys(payload.errors)[0] : null;
+                        const field = firstErrorKey ? form.querySelector(`[name="${CSS.escape(firstErrorKey)}"]`) : null;
+                        if (payload.errors) {
+                            Object.keys(payload.errors).forEach((name) => {
+                                form.querySelector(`[name="${CSS.escape(name)}"]`)?.setAttribute('aria-invalid', 'true');
+                            });
+                        }
+                        summary.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        if (field) {
+                            window.setTimeout(() => field.focus({ preventScroll: true }), 350);
+                            field.setAttribute('aria-invalid', 'true');
+                        }
+                        form.dataset.submitting = 'false';
+                        if (submitButton) {
+                            submitButton.disabled = false;
+                            submitButton.removeAttribute('aria-busy');
+                            submitButton.textContent = submitButton.dataset.originalLabel || 'Submit';
+                        }
+                        return;
+                    }
+
+                    form.reset();
+                    const toast = document.createElement('div');
+                    toast.setAttribute('role', 'status');
+                    toast.className = 'fixed left-1/2 top-5 z-[100] max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-lg bg-green-600 px-5 py-3 text-center text-sm font-medium text-white shadow-xl';
+                    toast.textContent = payload.message || 'Submitted successfully.';
+                    document.body.appendChild(toast);
+                    form.querySelectorAll('[aria-invalid="true"]').forEach((field) => field.removeAttribute('aria-invalid'));
+                    form.querySelector('[data-validation-summary]')?.remove();
+                    window.setTimeout(() => toast.remove(), 4000);
+                    if (submitButton) {
+                        submitButton.disabled = true;
+                        submitButton.innerHTML = '<span class="mr-2 inline-block h-4 w-4 rounded-full border-2 border-white/40 border-t-white align-middle"></span>Submitted!';
+                    }
+
+                    if (form.hasAttribute('data-ajax-popup')) {
+                        document.querySelector('[data-popup-close]')?.click();
+                    } else {
+                        form.closest('[x-data]')?.querySelector('[aria-label="Close enquiry form"]')?.click();
+                    }
+                    window.setTimeout(() => {
+                        form.dataset.submitting = 'false';
+                        if (submitButton) {
+                            submitButton.disabled = false;
+                            submitButton.removeAttribute('aria-busy');
+                            submitButton.textContent = submitButton.dataset.originalLabel || 'Submit';
+                        }
+                    }, 1200);
+                } catch (error) {
+                    form.dataset.submitting = 'false';
+                    if (submitButton) {
+                        submitButton.disabled = false;
+                        submitButton.removeAttribute('aria-busy');
+                        submitButton.textContent = submitButton.dataset.originalLabel || 'Submit';
+                    }
+                    let summary = form.querySelector('[data-validation-summary]');
+                    if (!summary) {
+                        summary = document.createElement('div');
+                        summary.setAttribute('data-validation-summary', '');
+                        summary.setAttribute('role', 'alert');
+                        summary.className = 'rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700';
+                        form.prepend(summary);
+                    }
+                    summary.textContent = 'Unable to submit the form right now. Please try again.';
+                    summary.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            });
+        });
+    })();
+
     (() => {
         const sections = document.querySelectorAll('[data-reveal]');
         if (!sections.length) return;

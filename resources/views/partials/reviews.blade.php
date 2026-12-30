@@ -41,10 +41,16 @@
             <p class="mt-1 text-xs text-gray-500">Your review appears after our team approves it.</p>
             <form action="{{ $reviewAction }}" method="POST" class="mt-4 space-y-3">
                 @csrf
+                @if ($errors->any())
+                    <div class="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-xs text-red-700" role="alert" data-validation-summary>
+                        <p class="font-semibold">Please correct the following:</p>
+                        <ul class="mt-1 list-disc pl-5">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
+                    </div>
+                @endif
                 <input type="text" name="website" class="hidden" tabindex="-1" autocomplete="off">
                 <div>
                     <label for="reviewer-name" class="mb-1 block text-sm font-medium">Your name *</label>
-                    <input id="reviewer-name" name="reviewer_name" value="{{ old('reviewer_name') }}" required maxlength="120" autocomplete="name" class="w-full border border-slate-300 bg-white px-3 py-2.5 focus:border-[#173d4d] focus:outline-none">
+                    <input id="reviewer-name" name="reviewer_name" value="{{ old('reviewer_name') }}" required minlength="2" maxlength="120" autocomplete="name" class="w-full border border-slate-300 bg-white px-3 py-2.5 focus:border-[#173d4d] focus:outline-none">
                     @error('reviewer_name')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
                 </div>
                 <div>

@@ -234,7 +234,7 @@ return [
         'enquiries' => [
             'model' => 'Enquiry', 'label' => 'Enquiries', 'singular' => 'Enquiry', 'icon' => '📩',
             'order' => ['id', 'desc'], 'can_create' => false,
-            'columns' => [['created_at', 'Received'], ['name', 'Name'], ['phone', 'Phone'], ['yatra.title', 'Yatra'], ['fleet.name', 'Vehicle'], ['pickup_location', 'Pickup'], ['dropoff_location', 'Drop-off'], ['status', 'Status']],
+            'columns' => [['created_at', 'Received'], ['source_form', 'Form'], ['source_page', 'Visited page'], ['name', 'Name'], ['phone', 'Phone'], ['email', 'Email'], ['yatra.title', 'Yatra'], ['fleet.name', 'Vehicle'], ['travellers', 'Travellers'], ['travel_date', 'Travel date'], ['pickup_location', 'Pickup'], ['dropoff_location', 'Drop-off'], ['message', 'Message'], ['status', 'Status']],
             'fields' => [
                 ['name' => 'name', 'label' => 'Name', 'type' => 'text', 'rules' => 'required|max:255'],
                 ['name' => 'phone', 'label' => 'Phone', 'type' => 'text', 'rules' => 'required|max:30'],

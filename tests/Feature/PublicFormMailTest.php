@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Mail\AdminFormSubmissionMail;
 use App\Mail\CustomerThankYouMail;
 use App\Models\Category;
+use App\Models\Enquiry;
 use App\Models\Fleet;
 use App\Models\Setting;
 use App\Models\User;
@@ -138,6 +139,64 @@ class PublicFormMailTest extends TestCase
 
         $this->assertDatabaseCount('enquiries', 0);
         Mail::assertNothingSent();
+    }
+
+    public function test_ajax_enquiry_returns_json_and_combines_country_code(): void
+    {
+        $this->postJson(route('enquiry.store'), [
+            'name' => 'Asha Sharma',
+            'phone' => '9876543210',
+            'country_code' => '91',
+            'email' => 'asha@example.com',
+            'source_form' => 'Yatra enquiry modal',
+        ])->assertOk()
+            ->assertJson(['success' => true]);
+
+        $this->assertDatabaseHas('enquiries', [
+            'phone' => '+91 9876543210',
+            'source_form' => 'Yatra enquiry modal',
+        ]);
+    }
+
+    public function test_contact_form_validation_does_not_open_entry_popup(): void
+    {
+        $this->from(route('contact'))->post(route('enquiry.store'), [
+            'name' => 'Guest',
+            'phone' => '+919876543210',
+            'email' => 'invalid-email',
+            'source_form' => 'Contact page enquiry form',
+        ])->assertRedirect(route('contact'))
+            ->assertSessionHasErrors('email');
+
+        $response = $this->get(route('contact'));
+        $response->assertOk()
+            ->assertSee('const submittedFromPopup = false;', false);
+    }
+
+    public function test_enquiry_rejects_malicious_name_and_phone_and_records_source_flags(): void
+    {
+        $this->from('/yatras/varanasi-yatra')->post(route('enquiry.store'), [
+            'name' => '<script>alert(1)</script>',
+            'phone' => '+919876543210',
+            'email' => 'guest@example.com',
+            'source_form' => 'Yatra detail enquiry form',
+        ])->assertSessionHasErrors('name');
+
+        $this->assertDatabaseCount('enquiries', 0);
+
+        $this->from('/yatras/varanasi-yatra')->post(route('enquiry.store'), [
+            'name' => 'Asha Sharma',
+            'phone' => '+919876543210',
+            'email' => 'GUEST@example.com',
+            'source_form' => 'Yatra detail enquiry form',
+        ])->assertSessionHas('success');
+
+        $this->assertDatabaseHas('enquiries', [
+            'name' => 'Asha Sharma',
+            'email' => 'guest@example.com',
+            'source_form' => 'Yatra detail enquiry form',
+            'source_page' => '/yatras/varanasi-yatra',
+        ]);
     }
 
     public function test_admin_can_configure_entry_and_exit_popup(): void

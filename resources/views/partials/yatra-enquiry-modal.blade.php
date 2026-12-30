@@ -11,6 +11,6 @@
             </div>
             <button type="button" @click="isOpen = false" aria-label="Close enquiry form" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded border border-gray-200 text-xl text-gray-600 hover:bg-gray-50">&times;</button>
         </div>
-        @include('partials.enquiry-form', ['fixedYatra' => true])
+        @include('partials.enquiry-form', ['fixedYatra' => true, 'sourceForm' => 'Yatra enquiry modal'])
     </div>
 </div>

@@ -129,17 +129,27 @@
             </div>
             <form action="{{ route('enquiry.store') }}" method="POST" class="space-y-4">
                 @csrf
+                @if ($errors->any())
+                    <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert" data-validation-summary>
+                        <p class="font-semibold">Please correct the following:</p>
+                        <ul class="mt-1 list-disc pl-5">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
+                    </div>
+                @endif
                 <input type="hidden" name="fleet_id" value="{{ $fleet->id }}">
+                <input type="hidden" name="source_form" value="Transport booking form">
                 <input type="text" name="website" class="hidden" tabindex="-1" autocomplete="off">
                 <div>
                     <label for="transport-name" class="mb-1 block text-sm font-medium">Name *</label>
-                    <input id="transport-name" name="name" value="{{ old('name') }}" required autocomplete="name" class="w-full border border-slate-300 px-3 py-2.5 focus:border-sky-700 focus:outline-none">
+                    <input id="transport-name" name="name" value="{{ old('name') }}" required minlength="2" maxlength="120" autocomplete="name" class="w-full border border-slate-300 px-3 py-2.5 focus:border-sky-700 focus:outline-none">
                     @error('name')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
                 </div>
                 <div class="grid gap-4 sm:grid-cols-2">
                     <div>
                         <label for="transport-phone" class="mb-1 block text-sm font-medium">Phone / WhatsApp *</label>
-                        <input id="transport-phone" name="phone" value="{{ old('phone') }}" required autocomplete="tel" class="w-full border border-slate-300 px-3 py-2.5 focus:border-sky-700 focus:outline-none">
+                        <div class="relative z-20 flex border border-slate-300 focus-within:border-sky-700">
+                            @include('partials.phone-country-select', ['phoneSelectId' => 'transport-country-code', 'phoneSelectClass' => 'h-[42px] border-0 bg-slate-50 px-2 text-sm text-slate-700 outline-none'])
+                            <input id="transport-phone" name="phone" value="{{ old('phone') }}" required minlength="7" maxlength="30" inputmode="numeric" autocomplete="tel-national" class="min-w-0 flex-1 px-3 py-2.5 focus:outline-none">
+                        </div>
                         @error('phone')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
                     </div>
                     <div>
