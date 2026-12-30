@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\{Category, MenuItem};
+use App\Models\{Category, Enquiry, MenuItem};
 use App\Support\RichText;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -36,6 +36,7 @@ class ResourceController extends Controller
             $query->where('author_id', $request->user()->id);
         }
         $filterCategories = [];
+        $filterForms = collect();
         if (isset($cfg['menu_location'])) {
             $query->where('location', $cfg['menu_location']);
         }
@@ -92,6 +93,26 @@ class ResourceController extends Controller
 
             $filterCategories = Category::orderBy('name')->pluck('name', 'id');
         }
+        if ($resource === 'enquiries') {
+            $request->validate([
+                'status' => 'nullable|in:new,contacted,converted,closed',
+                'form' => 'nullable|string|max:100',
+            ]);
+
+            $query->with(['yatra', 'fleet']);
+            if ($request->filled('status')) {
+                $query->where('status', $request->input('status'));
+            }
+            if ($request->filled('form')) {
+                $query->where('source_form', $request->input('form'));
+            }
+            $filterForms = Enquiry::query()
+                ->whereNotNull('source_form')
+                ->where('source_form', '!=', '')
+                ->distinct()
+                ->orderBy('source_form')
+                ->pluck('source_form');
+        }
         if (isset($cfg['menu_location'])) {
             if ($cfg['menu_location'] === 'header') {
                 $query->orderBy('parent_id')->orderBy('sort_order');
@@ -104,7 +125,7 @@ class ResourceController extends Controller
         }
         $items = $query->paginate(20)->withQueryString();
 
-        return view('admin.resource.index', compact('resource', 'cfg', 'items', 'filterCategories'));
+        return view('admin.resource.index', compact('resource', 'cfg', 'items', 'filterCategories', 'filterForms'));
     }
 
     protected function searchableColumns(array $cfg, string $model): array

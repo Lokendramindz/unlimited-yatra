@@ -14,7 +14,7 @@
     </div>
     <div class="min-w-0 lg:col-span-3 bg-white shadow-xl rounded-2xl p-6 md:p-8 border">
         <h2 class="font-display text-2xl text-maroon-800 mb-4">Send us an enquiry</h2>
-        @include('partials.enquiry-form', ['yatraOptions' => $yatraOptions])
+        @include('partials.enquiry-form', ['yatraOptions' => $yatraOptions, 'sourceForm' => 'Contact page enquiry form'])
     </div>
 </section>
 @if (!empty($site['map_embed']))

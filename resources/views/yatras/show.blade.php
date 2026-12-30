@@ -272,7 +272,7 @@
         <div class="bg-white shadow-xl rounded-2xl p-6 border">
             @if ($yatra->price)<p class="text-sm text-gray-500">Starting from</p><p class="text-3xl font-bold text-saffron-600">₹{{ number_format($yatra->price) }}<span class="text-sm text-gray-500 font-normal"> / person</span></p>@endif
             <h3 class="font-display text-xl text-maroon-800 mt-4 mb-3">Enquire about this yatra</h3>
-            @include('partials.enquiry-form', ['yatraOptions' => $yatraOptions, 'yatraId' => $yatra->id])
+            @include('partials.enquiry-form', ['yatraOptions' => $yatraOptions, 'yatraId' => $yatra->id, 'sourceForm' => 'Yatra detail enquiry form', 'compactForm' => true])
         </div>
         @if (!empty($site['whatsapp']))
             <a href="https://wa.me/{{ $site['whatsapp'] }}?text={{ urlencode('Namaste, I am interested in: '.$yatra->title) }}" target="_blank" rel="noopener" class="block text-center bg-green-500 hover:bg-green-600 text-white py-3 rounded-xl font-semibold">💬 Chat about this yatra</a>

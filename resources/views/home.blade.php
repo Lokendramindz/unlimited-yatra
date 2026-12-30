@@ -75,7 +75,7 @@
         </div>
         <div class="min-w-0 bg-white rounded-2xl shadow-xl p-6 md:p-8">
             <h3 class="font-display text-2xl text-maroon-800 mb-4">Plan your yatra</h3>
-            @include('partials.enquiry-form', ['yatraOptions' => $yatraOptions])
+            @include('partials.enquiry-form', ['yatraOptions' => $yatraOptions, 'sourceForm' => 'Home enquiry form'])
         </div>
     </div>
 </section>
